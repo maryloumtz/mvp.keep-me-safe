@@ -152,7 +152,11 @@ export class MvpApiService {
     try {
       const { io } = await import('socket.io-client');
       if (generation !== this.generation || !this.me()) return;
-      const socket = io({ path: '/socket.io', withCredentials: true });
+      const socket = io({
+        path: '/socket.io',
+        withCredentials: true,
+        ...(environment.realtimePollingOnly ? { transports: ['polling'] } : {}),
+      });
       this.socket = socket;
       socket.on('connect', () =>
         this.zone.run(() => {

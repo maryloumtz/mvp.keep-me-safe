@@ -4,6 +4,7 @@ export const environment = {
   production: false,
   apiBaseUrl: '/api',
   demoMode: true,
+  realtimePollingOnly: false,
   smsSignature: '— Envoyé avec KeepMeSafe',
   publicAppUrl: '',
 } as const;

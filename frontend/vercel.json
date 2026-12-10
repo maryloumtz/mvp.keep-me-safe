@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm run build:demo",
+  "outputDirectory": "dist/frontend/browser",
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://keepmesafe-api.onrender.com/api/:path*" },
+    { "source": "/socket.io", "destination": "https://keepmesafe-api.onrender.com/socket.io/" },
+    { "source": "/socket.io/:path*", "destination": "https://keepmesafe-api.onrender.com/socket.io/:path*" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
