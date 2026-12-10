@@ -1,0 +1,73 @@
+<span class="place-label">{{ label() }}</span>
+<button
+  type="button"
+  class="place-pill liquid-glass liquid-glass--interactive"
+  [attr.aria-label]="
+    label() +
+    ' : ' +
+    (value()?.label ?? (allowCurrent() ? 'Ma position actuelle' : 'Choisir une adresse'))
+  "
+  (click)="open()"
+>
+  <app-icon [name]="allowCurrent() && !value() ? 'locate' : 'pin'" /><span>{{
+    value()?.label ?? (allowCurrent() ? 'Ma position actuelle' : 'Choisir une adresse')
+  }}</span
+  ><app-icon name="down" />
+</button>
+<dialog #dialog class="place-dialog" [attr.aria-label]="label()" (close)="close()">
+  <button class="close-dialog" type="button" aria-label="Fermer la recherche" (click)="close()">
+    <app-icon name="close" />
+  </button>
+  <h2>{{ label() }}</h2>
+  @if (allowCurrent()) {
+    <button type="button" class="place-option" (click)="choose(null)">
+      <app-icon name="locate" /> Ma position actuelle
+    </button>
+  }
+  @if (favorites().length) {
+    <div class="favorite-options">
+      @for (favorite of favorites(); track favorite.name) {
+        <button class="liquid-glass" type="button" (click)="choose(favorite.place)">
+          {{ favorite.name }}
+        </button>
+      }
+    </div>
+  }
+  <form (ngSubmit)="search()">
+    <label
+      >Rechercher une adresse en France<input
+        name="query"
+        type="search"
+        autocomplete="off"
+        maxlength="200"
+        [ngModel]="query()"
+        (ngModelChange)="query.set($event)"
+        placeholder="Adresse, lieu ou ville"
+    /></label>
+    <button
+      class="search-button liquid-glass liquid-glass--interactive"
+      type="submit"
+      [disabled]="busy()"
+    >
+      {{ busy() ? 'Recherche…' : 'Rechercher une adresse' }}
+    </button>
+  </form>
+  <div role="status">
+    @if (error()) {
+      <p>{{ error() }}</p>
+    }
+    @if (searched() && !results().length) {
+      <p>Aucun lieu trouvé.</p>
+    }
+  </div>
+  <ul>
+    @for (place of results(); track $index) {
+      <li>
+        <button class="place-option" type="button" (click)="choose(place)">
+          <app-icon name="pin" /><span>{{ place.label }}</span>
+        </button>
+      </li>
+    }
+  </ul>
+  <p class="provider">Recherche via IGN · BAN / BD TOPO</p>
+</dialog>

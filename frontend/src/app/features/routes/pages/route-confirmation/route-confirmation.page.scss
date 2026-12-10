@@ -1,0 +1,36 @@
+:host {
+  display: block;
+  height: 100%;
+  overflow: auto;
+}
+.confirmation app-brand-mascot {
+  --mascot-size: 90px;
+  display: block;
+  margin: 32px auto 16px;
+}
+.confirmation h1,
+.eyebrow {
+  text-align: center;
+}
+.eyebrow {
+  letter-spacing: 0.14em;
+  font-size: 10px;
+}
+.participant {
+  flex-wrap: nowrap;
+}
+.participant-name {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.mvp-badge.is-ok {
+  color: #2fd07a;
+}
+summary {
+  min-height: 44px;
+  cursor: pointer;
+  padding: 12px 0;
+}

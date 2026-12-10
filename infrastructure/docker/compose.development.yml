@@ -1,0 +1,11 @@
+# Ajouter explicitement ce fichier pour accéder aux services depuis la machine hôte.
+services:
+  postgres:
+    ports:
+      - '127.0.0.1:${POSTGRES_PORT:-5432}:5432'
+  redis:
+    ports:
+      - '127.0.0.1:${REDIS_PORT:-6379}:6379'
+  backend:
+    ports:
+      - '127.0.0.1:${BACKEND_PORT:-3000}:3000'

@@ -1,0 +1,95 @@
+<div class="route-art" aria-hidden="true"><app-brand-landscape /></div>
+<main class="routes-page">
+  <app-route-header />
+  @if (store.session(); as session) {
+    <section class="route-fields liquid-glass" aria-label="Trajet recherché">
+      <div>
+        <span>Point de départ</span>
+        <p>{{ session.start.label }}</p>
+      </div>
+      <div>
+        <span>Point d’arrivée</span>
+        <p>{{ session.destination.label }}</p>
+      </div>
+      <a routerLink="/routes/search">Modifier la recherche</a>
+    </section>
+    <div class="results-controls">
+      <button
+        class="liquid-glass liquid-glass--interactive"
+        type="button"
+        (click)="filterDialog()?.nativeElement?.showModal()"
+      >
+        Filtrer</button
+      ><label
+        >Trier<select [ngModel]="sort()" (ngModelChange)="sort.set($event)">
+          <option value="shared">Trajet partagé</option>
+          <option value="departure">Départ le plus proche</option>
+        </select></label
+      >
+    </div>
+    <p class="departure-summary">{{ departureLabel() }}</p>
+    @if (preferenceError()) {
+      <p class="feedback" role="status">{{ preferenceError() }}</p>
+    }
+    <h2>{{ offers().length }} résultat{{ offers().length > 1 ? 's' : '' }}</h2>
+    @for (offer of offers(); track offer.id) {
+      <app-route-result-card [offer]="offer" [departure]="session.departure" />
+    } @empty {
+      <div class="empty-state liquid-glass">
+        <app-brand-mascot />
+        <p>Aucune proposition ne correspond à ces préférences.</p>
+        <button
+          class="secondary-action"
+          type="button"
+          (click)="store.preferences.set(emptyPreferences)"
+        >
+          Réinitialiser les filtres
+        </button>
+      </div>
+    }
+    <dialog #filters class="filter-dialog" aria-label="Filtrer les trajets">
+      <header class="filter-heading">
+        <div>
+          <span>L’accompagnement</span>
+          <h2>Affiner ton trajet.</h2>
+        </div>
+        <button
+          class="close-filters"
+          type="button"
+          aria-label="Fermer les filtres"
+          (click)="filters.close()"
+        >
+          ×
+        </button>
+      </header>
+      <div class="filter-content">
+        <app-route-preferences
+          [value]="store.preferences()"
+          (changed)="store.patchPreferences($event)"
+        />
+      </div>
+      <footer class="filter-footer">
+        <button
+          class="reset-filters"
+          type="button"
+          (click)="store.preferences.set(emptyPreferences)"
+        >
+          Réinitialiser
+        </button>
+        <button
+          class="primary-action brand-action liquid-glass"
+          type="button"
+          (click)="filters.close()"
+        >
+          Voir les résultats
+        </button>
+      </footer>
+    </dialog>
+  } @else {
+    <div class="empty-state liquid-glass">
+      <app-brand-mascot />
+      <p>Choisis un départ et une arrivée pour découvrir les trajets partagés.</p>
+      <a routerLink="/routes/search">Rechercher un trajet</a>
+    </div>
+  }
+</main>

@@ -1,0 +1,37 @@
+<app-support-shell
+  backTo="/account"
+  title="Tes contributions."
+  subtitle="Tes signalements et leurs détails, visibles uniquement par toi."
+  eyebrow="Historique des signalements"
+  [loading]="loading()"
+  [error]="error()"
+  [online]="api.online()"
+  (retry)="refresh()"
+>
+  @if (!loading() && !reports().length) {
+    <section class="mvp-card">
+      <h2>Rien à signaler ici.</h2>
+      <p class="mvp-muted">Tes signalements enregistrés apparaîtront dans cet espace privé.</p>
+    </section>
+  }
+  @for (report of reports(); track report.id) {
+    <article class="mvp-card">
+      <span class="status">Enregistré</span>
+      <h2>{{ report.category }}</h2>
+      <p class="mvp-muted">{{ report.createdAt | date: 'dd/MM/yyyy à HH:mm' }}</p>
+      <details>
+        <summary>Voir mes détails privés</summary>
+        <p class="comment">{{ report.comment || 'Aucun commentaire ajouté.' }}</p>
+        <p class="mvp-muted">
+          Emplacement confirmé : {{ report.location.lat.toFixed(5) }},
+          {{ report.location.lng.toFixed(5) }}.
+        </p>
+        <p class="mvp-muted">
+          Sur la carte publique, la position est approximative et le commentaire n’apparaît pas.
+        </p>
+        <small class="mvp-muted">Référence {{ report.id }}</small>
+      </details>
+    </article>
+  }
+  <a class="mvp-button" routerLink="/reports/create">Créer un signalement</a>
+</app-support-shell>

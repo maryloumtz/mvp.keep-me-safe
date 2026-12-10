@@ -1,0 +1,179 @@
+@use 'sass:color';
+@use './variables' as theme;
+@use './mvp';
+
+@import '@ionic/angular/css/core.css';
+@import '@ionic/angular/css/normalize.css';
+@import '@ionic/angular/css/structure.css';
+@import '@ionic/angular/css/typography.css';
+@import 'maplibre-gl/dist/maplibre-gl.css';
+
+:root {
+  --brand-50: #{theme.$brand-50};
+  --brand-100: #{theme.$brand-100};
+  --brand-150: #{theme.$brand-150};
+  --brand-rose-100: #{theme.$rose-100};
+  --brand-apricot-100: #{theme.$apricot-100};
+  --ion-background-color: #{theme.$dark-background-color};
+  --ion-background-color-rgb:
+    #{color.channel(theme.$dark-background-color, 'red', $space: rgb)},
+    #{color.channel(theme.$dark-background-color, 'green', $space: rgb)},
+    #{color.channel(theme.$dark-background-color, 'blue', $space: rgb)};
+}
+
+.btn-action-secondary {
+  background-color: theme.$dark-glass-button-color;
+  border-radius: 45px;
+  width: 83px;
+  height: 29px;
+  color: #ffc4cc;
+  font-family: Lato;
+  font-size: 12px;
+}
+
+// Effet de surface partagé ; dimensions, typographie et arrondis restent propres à l'élément.
+.liquid-glass {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--glass-border-color, rgb(255 196 204 / 8%));
+  background:
+    linear-gradient(
+      145deg,
+      rgb(255 196 204 / 5%),
+      transparent 40%,
+      rgb(15 0 25 / 12%) 65%,
+      rgb(255 196 204 / 8%)
+    ),
+    var(--glass-tint, #{color.change(theme.$dark-glass-button-color, $alpha: 0.2)});
+  -webkit-backdrop-filter: blur(var(--glass-blur, 16px)) saturate(var(--glass-saturation, 160%));
+  backdrop-filter: blur(var(--glass-blur, 16px)) saturate(var(--glass-saturation, 160%));
+  box-shadow:
+    inset 2px 2px 5px rgb(255 196 224 / 12%),
+    inset -2px -2px 5px rgb(255 196 224 / 14%),
+    inset 0 0 12px rgb(255 196 204 / 3%),
+    0 4px 14px rgb(0 0 0 / 10%);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    padding: var(--glass-edge-width, 1.5px);
+    pointer-events: none;
+    border-radius: inherit;
+    background: linear-gradient(
+      135deg,
+      var(--glass-highlight-color, rgb(255 216 239 / 95%)),
+      rgb(255 196 224 / 50%) 16%,
+      rgb(255 196 224 / 8%) 34%,
+      transparent 48%,
+      rgb(255 196 224 / 6%) 64%,
+      rgb(255 196 224 / 55%) 86%,
+      var(--glass-highlight-color, rgb(255 216 239 / 95%))
+    );
+    // Deux masques découpent le reflet pour ne garder que le contour arrondi.
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    opacity: 0.64;
+  }
+}
+
+// À ajouter uniquement sur un bouton, un lien ou un autre contrôle interactif.
+.liquid-glass--interactive {
+  cursor: pointer;
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
+
+  &::before {
+    transition: opacity 180ms ease;
+  }
+
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+
+  &:active {
+    transform: scale(0.96);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .liquid-glass--interactive:hover {
+    border-color: var(--glass-hover-border-color, rgb(255 196 204 / 18%));
+    box-shadow:
+      inset 2px 2px 6px rgb(255 196 224 / 18%),
+      inset -2px -2px 6px rgb(255 196 224 / 20%),
+      inset 0 0 12px rgb(255 196 204 / 5%),
+      0 5px 18px rgb(0 0 0 / 15%);
+    transform: translateY(-1px);
+
+    &::before {
+      opacity: 1;
+    }
+
+    &:active {
+      transform: scale(0.96);
+    }
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .liquid-glass {
+    background-color: var(--glass-fallback, #{color.change(theme.$secondary-color, $alpha: 0.95)});
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liquid-glass--interactive {
+    transition: none;
+
+    &::before {
+      transition: none;
+    }
+
+    &:hover,
+    &:active {
+      transform: none;
+    }
+  }
+}
+
+// Accent commun aux actions principales : le dégradé reprend uniquement la palette.
+.brand-action.liquid-glass {
+  background: linear-gradient(
+    115deg,
+    #{color.mix(theme.$tertiary-color, theme.$quinary-color, 38%)},
+    #{color.mix(
+        theme.$primary-color,
+        color.mix(theme.$quinary-color, theme.$senary-color, 60%),
+        20%
+      )}
+      64%,
+    #{color.mix(theme.$primary-color, theme.$senary-color, 45%)}
+  );
+  color: theme.$brand-50;
+  --glass-edge-width: 1px;
+  box-shadow:
+    inset 0 1px 0 #{color.change(white, $alpha: 0.16)},
+    0 6px 24px #{color.change(theme.$quinary-color, $alpha: 0.12)};
+}
+.brand-welcome {
+  position: relative;
+  padding-right: 100px;
+  min-height: 120px;
+  app-brand-mascot {
+    position: absolute;
+    right: 12px;
+    top: 0;
+    --mascot-size: 72px;
+    transform: rotate(8deg);
+  }
+}

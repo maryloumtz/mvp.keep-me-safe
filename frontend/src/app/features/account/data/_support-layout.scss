@@ -1,0 +1,17 @@
+// Shared rhythm for the supporting pages; core design tokens stay in _mvp.scss.
+.mvp-card > .mvp-button,
+.mvp-card > .mvp-secondary,
+.mvp-card form > .mvp-button,
+.mvp-card form > .mvp-secondary,
+app-support-shell > .mvp-button,
+app-support-shell > .mvp-secondary {
+  display: flex;
+  width: 100%;
+  margin-block: 10px;
+}
+.mvp-avatar:not(img) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 21px;
+}

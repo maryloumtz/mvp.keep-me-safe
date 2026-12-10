@@ -1,0 +1,14 @@
+<div class="kms-map">
+  <div #canvas class="kms-map__canvas" role="region" aria-label="Carte interactive"></div>
+  @if (unsupported()) {
+    <div class="kms-map__error" role="status">
+      La carte nécessite WebGL. Activez l’accélération graphique de votre navigateur pour
+      l’afficher.
+    </div>
+  } @else if (tileError()) {
+    <div class="kms-map__error" role="status">
+      La carte ne se charge pas. Vérifiez votre connexion.
+      <button type="button" (click)="retryTiles()">Réessayer</button>
+    </div>
+  }
+</div>

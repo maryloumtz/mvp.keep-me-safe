@@ -1,0 +1,256 @@
+@use 'sass:color';
+@use '../../../../../variables' as theme;
+:host {
+  display: block;
+  position: absolute;
+  inset: 0;
+  color: #f7ecff;
+  font-family: Lato, sans-serif;
+  background: theme.$dark-background-color;
+}
+.navigation-page {
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+}
+.nav-header {
+  position: absolute;
+  top: calc(16px + env(safe-area-inset-top));
+  left: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.nav-header div {
+  flex: 1;
+  text-shadow: 0 2px 6px theme.$dark-background-color;
+}
+h1 {
+  font-size: 19px;
+  margin: 3px 0;
+  font-weight: 600;
+}
+.nav-header p {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  margin: 0;
+}
+.round {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: inherit;
+  border: 1px solid #ffffff30;
+  --glass-tint: #{color.change(theme.$primary-color, $alpha: 0.92)};
+}
+.guidance {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: calc(84px + env(safe-area-inset-top));
+  border-radius: 24px;
+  padding: 15px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  max-width: 520px;
+  margin: auto;
+  --glass-tint: #{color.change(theme.$primary-color, $alpha: 0.96)};
+}
+.guidance strong {
+  display: block;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.guidance small {
+  display: block;
+  opacity: 0.7;
+  margin-top: 5px;
+  font-size: 10px;
+}
+.guidance app-icon {
+  flex-shrink: 0;
+}
+.map-actions {
+  position: absolute;
+  right: 16px;
+  top: calc(195px + env(safe-area-inset-top));
+  display: grid;
+  gap: 10px;
+}
+.safety-button {
+  background: theme.$quinary-color;
+  color: theme.$dark-background-color;
+}
+.navigation-sheet {
+  position: absolute;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  left: 14px;
+  right: 14px;
+  max-width: 540px;
+  max-height: 49dvh;
+  margin: auto;
+  padding: 20px;
+  border-radius: 28px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  --glass-tint: #{color.change(theme.$primary-color, $alpha: 0.96)};
+}
+h2 {
+  font-size: 20px;
+  line-height: 1.3;
+  margin: 16px 0 8px;
+}
+p {
+  font-size: 13px;
+  line-height: 1.55;
+}
+.peer-list {
+  display: grid;
+  gap: 10px;
+}
+.peer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+.peer small {
+  display: block;
+  opacity: 0.75;
+  font-size: 11px;
+  margin-top: 3px;
+}
+.peer img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+}
+.presence {
+  color: theme.$senary-color;
+  font-size: 11px;
+}
+.metrics {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 15px 0;
+}
+.metrics strong {
+  font-size: 28px;
+  color: theme.$senary-color;
+}
+.metrics span {
+  font-size: 13px;
+}
+progress {
+  width: 100%;
+  height: 5px;
+  accent-color: theme.$senary-color;
+  margin-top: 15px;
+}
+.gps-status {
+  font-size: 11px;
+}
+summary {
+  padding: 14px 0;
+  min-height: 44px;
+  cursor: pointer;
+  font-size: 12px;
+}
+.incident-options,
+.safety-panel {
+  position: absolute;
+  z-index: 10;
+  inset: 16px;
+  bottom: auto;
+  top: calc(40px + env(safe-area-inset-top));
+  max-width: 500px;
+  margin: auto;
+  background: theme.$primary-color;
+  box-shadow: 0 0 0 100vmax #100521b8;
+}
+@media (max-height: 650px) {
+  .navigation-sheet {
+    max-height: 45dvh;
+    padding: 14px;
+  }
+  .guidance {
+    padding: 10px;
+  }
+  .map-actions {
+    top: 170px;
+  }
+}
+
+.navigation-sheet.active-leg {
+  max-height: 31dvh;
+  padding: 12px 16px 4px;
+  border-radius: 24px;
+  > h2,
+  .arrival-note {
+    display: none;
+  }
+  .peer-list {
+    gap: 5px;
+  }
+  .peer img {
+    width: 30px;
+    height: 30px;
+  }
+  .peer .presence {
+    margin-left: auto;
+    font-size: 10px;
+  }
+  .peer small {
+    font-size: 10px;
+  }
+  .metrics {
+    margin: 8px 0;
+    gap: 10px;
+  }
+  .metrics strong {
+    font-size: 24px;
+  }
+  > .mvp-button {
+    min-height: 40px;
+    margin: 0;
+    padding: 8px 14px;
+    font-size: 13px;
+  }
+  progress {
+    margin-top: 8px;
+    height: 3px;
+  }
+  > .journey-options > summary {
+    padding: 8px 0;
+    min-height: 36px;
+  }
+  &:has(> .journey-options[open]) {
+    max-height: 52dvh;
+  }
+}
+.journey-options {
+  margin-top: 4px;
+}
+// Actions du panneau : pleine largeur et même gabarit, comme dans les cartes.
+.navigation-sheet :is(.mvp-button, .mvp-secondary, .mvp-danger) {
+  display: flex;
+  width: 100%;
+  margin-top: 10px;
+}
+@media (max-height: 500px) {
+  .navigation-sheet.active-leg {
+    max-height: 35dvh;
+  }
+}
+
+.compact-gps-error {
+  margin: 4px 0;
+  font-size: 10px;
+  opacity: 0.8;
+}

@@ -1,0 +1,33 @@
+@use 'sass:color';
+
+// couleurs de bases
+$primary-color: #1f062d;
+$secondary-color: #420758;
+$tertiary-color: #4e065f;
+$quartenary-color: #990f7e;
+$quinary-color: #d43347;
+$senary-color: #ef8f39;
+
+//dark mode color
+$dark-background-color: #1e052d;
+$dark-glass-color: #f2dcff20;
+$dark-glass-button-color: #dd223320;
+$dark-glass-action-button-color: #ee903920;
+
+//light mode color
+//$light-background-color : #1E052D;
+//$light-glass-color : #F2DCFF20;
+//$light-glass-button-color : #DD223320;
+//$light-glass-action-button-color : #EE903920;
+
+// Nuances dérivées : les six couleurs maîtresses restent inchangées.
+@function tint($base, $white-percentage) {
+  @return color.mix(white, $base, $white-percentage);
+}
+$brand-50: tint($primary-color, 97%);
+$brand-100: tint($primary-color, 92%);
+$brand-150: tint($primary-color, 85%);
+$rose-100: tint($quinary-color, 85%);
+$apricot-100: tint($senary-color, 80%);
+// Tracé des itinéraires : rose de la charte adouci (pointe de magenta, éclairci) pour ne pas évoquer un danger.
+$route-color: tint(color.mix($quinary-color, $quartenary-color, 60%), 22%);

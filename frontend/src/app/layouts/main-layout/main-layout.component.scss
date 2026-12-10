@@ -1,0 +1,11 @@
+// Disposition structurelle uniquement : aucune identité graphique.
+ion-router-outlet {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+app-app-header,
+app-bottom-navigation {
+  display: block;
+}

@@ -1,0 +1,8 @@
+<app-brand-landscape class="auth-backdrop" variant="ambient" aria-hidden="true" />
+<div #surface class="auth-surface" [attr.inert]="opening.covered() ? '' : null">
+  <ion-router-outlet [animated]="false" />
+</div>
+<app-opening-scene [surface]="surface" />
+@if (opening.covered()) {
+  <span class="screen-reader-status" role="status">Ouverture de Keep Me Safe</span>
+}

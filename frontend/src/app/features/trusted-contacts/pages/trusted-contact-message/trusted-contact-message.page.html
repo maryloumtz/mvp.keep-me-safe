@@ -1,0 +1,103 @@
+<app-support-shell
+  backTo="/trusted-contacts"
+  title="Préviens tes proches."
+  subtitle="Quelques mots pour leur dire que tu es bien arrivé·e."
+  eyebrow="La dernière petite attention"
+  [loading]="loading()"
+  [error]="error()"
+  [online]="api.online()"
+  (retry)="refresh()"
+>
+  @if (success()) {
+    <p class="mvp-card" role="status">{{ success() }}</p>
+  }
+  <section class="mvp-card">
+    <h2>À qui écrire ?</h2>
+    @if (!loading() && !contacts().length) {
+      <p class="mvp-muted">Tu n’as pas encore de contact de confiance.</p>
+    }
+    @for (contact of contacts(); track contact.id) {
+      <label class="contact-choice"
+        ><input
+          type="checkbox"
+          [checked]="selected().includes(contact.id)"
+          (change)="toggle(contact.id)"
+        /><span
+          ><strong>{{ contact.name }}</strong
+          ><small class="mvp-muted">{{ contact.phone }}</small></span
+        ></label
+      >
+    }
+    @if (contacts().length) {
+      <button class="mvp-secondary" type="button" (click)="selectAll()">
+        {{ selected().length === contacts().length ? 'Tout désélectionner' : 'Tout sélectionner' }}
+      </button>
+    }
+    <a
+      class="mvp-secondary"
+      routerLink="/trusted-contacts"
+      [queryParams]="{ journey: route.snapshot.queryParamMap.get('journey') }"
+      >Gérer mes contacts</a
+    >
+  </section>
+  <section class="mvp-card">
+    <h2>Ton message</h2>
+    <div class="templates">
+      @for (item of templates; track item) {
+        <button
+          class="mvp-secondary"
+          type="button"
+          (click)="message.set(item)"
+          [attr.aria-pressed]="message() === item"
+        >
+          {{ item }}
+        </button>
+      }
+    </div>
+    <label class="mvp-field"
+      >Personnaliser<textarea
+        name="message"
+        [ngModel]="message()"
+        (ngModelChange)="message.set($event)"
+        maxlength="1000"
+        rows="4"
+      ></textarea></label
+    ><label class="mvp-field"
+      >Prévisualisation, signature comprise<textarea
+        readonly
+        [value]="preview()"
+        rows="6"
+        aria-label="Message prêt à copier"
+      ></textarea>
+    </label>
+    <p class="mvp-muted">
+      Aucune adresse ni position n’est ajoutée. Aucun envoi automatique. Les frais SMS habituels
+      peuvent s’appliquer.
+    </p>
+    @if (mobileComposer) {
+      <button
+        class="mvp-button"
+        type="button"
+        [disabled]="!selected().length || !message().trim()"
+        (click)="compose()"
+      >
+        Ouvrir mon application SMS
+      </button>
+    } @else {
+      <p class="mvp-muted">
+        Sur cet appareil, copie le message puis partage-le depuis ton application de messagerie.
+      </p>
+    }
+    <button
+      class="mvp-secondary"
+      type="button"
+      [disabled]="busy() || !message().trim()"
+      (click)="copy()"
+    >
+      Copier le message
+    </button>
+  </section>
+  <a class="mvp-button" routerLink="/home">{{
+    success() ? 'Retour à la carte' : 'Passer et retrouver la carte'
+  }}</a>
+</app-support-shell>

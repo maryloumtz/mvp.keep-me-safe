@@ -1,0 +1,238 @@
+@use 'sass:color';
+@use './variables' as theme;
+
+// Fondations communes des écrans de parcours, sans modifier les références splash/login.
+:root {
+  --mvp-bg: #{theme.$dark-background-color};
+  --mvp-text: #{theme.$brand-100};
+  --mvp-muted: #{color.mix(theme.$brand-100, theme.$primary-color, 68%)};
+  --mvp-accent: #{theme.$rose-100};
+  --mvp-border: #{color.change(theme.$brand-150, $alpha: 0.2)};
+}
+.mvp-page {
+  position: relative;
+  min-height: 100%;
+  max-width: 660px;
+  margin: auto;
+  padding: calc(24px + env(safe-area-inset-top)) 24px calc(120px + env(safe-area-inset-bottom));
+  color: var(--mvp-text);
+  font-family: Lato, sans-serif;
+  isolation: isolate;
+  > app-brand-landscape {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    opacity: 0.32;
+    pointer-events: none;
+  }
+  h1 {
+    font-size: clamp(29px, 8vw, 38px);
+    line-height: 1.12;
+    letter-spacing: -0.035em;
+    font-weight: 600;
+    margin: 18px 0 12px;
+  }
+  h2 {
+    font-size: 20px;
+    line-height: 1.25;
+    margin: 0 0 12px;
+  }
+  h3 {
+    font-size: 16px;
+  }
+  p {
+    line-height: 1.6;
+  }
+  a {
+    color: inherit;
+  }
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+  input[type='checkbox'],
+  input[type='radio'] {
+    accent-color: theme.$quinary-color;
+  }
+  button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 2px solid theme.$apricot-100;
+    outline-offset: 4px;
+  }
+  .eyebrow {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: theme.$apricot-100;
+  }
+}
+.mvp-card {
+  --glass-tint: #{color.change(theme.$primary-color, $alpha: 0.78)};
+  border: 1px solid var(--mvp-border);
+  border-radius: 26px;
+  padding: 22px;
+  margin-block: 18px;
+  background: linear-gradient(
+    140deg,
+    #{color.change(theme.$secondary-color, $alpha: 0.55)},
+    #{color.change(theme.$primary-color, $alpha: 0.94)}
+  );
+  box-shadow:
+    inset 1px 1px 0 #{color.change(theme.$brand-150, $alpha: 0.11)},
+    0 14px 36px rgb(0 0 0 / 12%);
+  overflow-wrap: anywhere;
+}
+.mvp-button,
+.mvp-secondary,
+.mvp-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 12px 22px;
+  border-radius: 999px;
+  border: 1px solid var(--mvp-border);
+  color: var(--mvp-text);
+  cursor: pointer;
+  text-decoration: none;
+  text-align: center;
+  font: inherit;
+  line-height: 1.35;
+  transition:
+    filter 160ms ease,
+    transform 160ms ease;
+  &:active {
+    transform: scale(0.98);
+  }
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+.mvp-button {
+  background: linear-gradient(
+    115deg,
+    #{theme.$quinary-color},
+    #{color.mix(theme.$senary-color, theme.$primary-color, 65%)}
+  );
+}
+.mvp-secondary {
+  background: #{color.change(theme.$secondary-color, $alpha: 0.58)};
+}
+.mvp-danger {
+  background: #{color.change(theme.$quinary-color, $alpha: 0.22)};
+  border-color: #{color.change(theme.$rose-100, $alpha: 0.4)};
+}
+// Actions d'une carte : même largeur, empilées avec un espacement régulier (jamais collées).
+.mvp-card > :is(.mvp-button, .mvp-secondary, .mvp-danger),
+.mvp-actions > :is(.mvp-button, .mvp-secondary, .mvp-danger) {
+  display: flex;
+  width: 100%;
+  margin-top: 12px;
+}
+.mvp-card > .mvp-row + .mvp-row {
+  margin-top: 12px;
+}
+.mvp-field {
+  display: grid;
+  gap: 9px;
+  margin-block: 18px;
+  font-size: 14px;
+  input,
+  select,
+  textarea {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    padding: 13px 15px;
+    border: 1px solid var(--mvp-border);
+    border-radius: 16px;
+    background: #{color.change(theme.$primary-color, $alpha: 0.82)};
+    color: var(--mvp-text);
+    font: inherit;
+    font-size: 16px;
+  }
+  textarea {
+    min-height: 100px;
+    resize: vertical;
+  }
+  input[type='checkbox'],
+  input[type='radio'] {
+    width: 22px;
+    min-height: 22px;
+    accent-color: theme.$quinary-color;
+  }
+}
+.mvp-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.mvp-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  object-fit: contain;
+  flex: 0 0 auto;
+  padding: 7px;
+  background: #{color.change(theme.$brand-150, $alpha: 0.09)};
+  border: 1px solid var(--mvp-border);
+}
+.mvp-muted {
+  color: var(--mvp-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.mvp-error {
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid #{color.change(theme.$rose-100, $alpha: 0.3)};
+  background: #{color.change(theme.$quinary-color, $alpha: 0.14)};
+  color: theme.$rose-100;
+  line-height: 1.5;
+}
+.mvp-badge {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: #{color.change(theme.$secondary-color, $alpha: 0.65)};
+  font-size: 11px;
+  color: theme.$apricot-100;
+}
+.mvp-empty {
+  padding-block: 30px;
+  text-align: center;
+  app-brand-mascot {
+    --mascot-size: 78px;
+    display: block;
+    margin: 0 auto 20px;
+  }
+}
+@media (max-width: 359px) {
+  .mvp-page {
+    padding-inline: 16px;
+  }
+  .mvp-card {
+    padding: 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mvp-button,
+  .mvp-secondary,
+  .mvp-danger {
+    transition: none;
+  }
+}

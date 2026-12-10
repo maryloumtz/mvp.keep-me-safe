@@ -1,0 +1,271 @@
+<main
+  class="home-page"
+  aria-label="Accueil KeepMeSafe"
+  [class.has-journey]="destination()"
+  [class.is-navigating]="navigationUi.immersive()"
+>
+  <app-map
+    [reports]="reports()"
+    [points]="points()"
+    [layers]="layers()"
+    [route]="walkingRoute()?.coordinates ?? null"
+    (status)="notify($event)"
+    (viewChanged)="showSafePlaces($event)"
+  />
+  <div class="map-shade" aria-hidden="true"></div>
+
+  @if (!navigationUi.immersive()) {
+    <header class="top-controls">
+      <button
+        class="circle-button liquid-glass liquid-glass--interactive"
+        type="button"
+        aria-label="Ouvrir le menu"
+        (click)="openPanel('menu')"
+      >
+        <app-icon name="menu" />
+      </button>
+      <app-map-filters [layers]="layers()" (changed)="toggleLayer($event)" />
+    </header>
+
+    <div class="map-caption">
+      <span class="live-dot" aria-hidden="true"></span> Votre ville, à votre rythme
+    </div>
+
+    <div class="side-controls">
+      <div class="zoom-controls liquid-glass" role="group" aria-label="Zoom de la carte">
+        <button type="button" aria-label="Zoom avant" (click)="map().zoom(1)">
+          <app-icon name="plus" />
+        </button>
+        <button type="button" aria-label="Zoom arrière" (click)="map().zoom(-1)">
+          <app-icon name="minus" />
+        </button>
+      </div>
+      <button
+        type="button"
+        class="circle-button liquid-glass liquid-glass--interactive"
+        aria-label="Informations et couches de la carte"
+        (click)="openPanel('layers')"
+      >
+        <app-icon name="radar" />
+      </button>
+      <a
+        routerLink="/sos"
+        class="circle-button liquid-glass liquid-glass--interactive sos-button"
+        aria-label="SOS discret : prévenir mes proches, lieux sûrs"
+        >SOS</a
+      >
+      <a
+        routerLink="/reports/create"
+        [queryParams]="{ returnTo: '/home' }"
+        class="circle-button liquid-glass liquid-glass--interactive"
+        aria-label="Signaler un incident"
+        ><app-icon name="report_problem"
+      /></a>
+      <button
+        type="button"
+        class="circle-button liquid-glass liquid-glass--interactive location-button"
+        aria-label="Me localiser"
+        [disabled]="map().locating()"
+        [attr.aria-busy]="map().locating()"
+        (click)="locate()"
+      >
+        <app-icon name="locate" />
+      </button>
+    </div>
+  }
+  <div class="bottom-controls">
+    @if (destination(); as place) {
+      @for (destination of [place]; track destination) {
+        <app-walking-journey
+          [destination]="destination"
+          (routeChanged)="walkingRoute.set($event)"
+          (positionChanged)="trackPosition($event)"
+          (followRequested)="map().followUser()"
+          (navigationChanged)="navigationUi.immersive.set($event)"
+          (closed)="closeJourney()"
+        />
+      }
+    } @else {
+      <div class="favorites" role="group" aria-label="Destinations favorites">
+        @for (favorite of favoriteOptions; track favorite.key) {
+          <button
+            type="button"
+            class="favorite liquid-glass liquid-glass--interactive"
+            [attr.aria-label]="
+              (favorites()[favorite.key] ? 'Afficher ' : 'Ajouter ') + favorite.label
+            "
+            (click)="openFavorite(favorite.key)"
+          >
+            <app-icon [name]="favorite.icon" /><span>{{ favorite.label }}</span>
+          </button>
+        }
+      </div>
+      <button
+        type="button"
+        class="search-trigger liquid-glass liquid-glass--interactive"
+        (click)="openSearch()"
+      >
+        <app-icon name="search" /><span>Où allons-nous ?</span><app-icon name="arrow" />
+      </button>
+    }
+  </div>
+
+  <div class="toast" role="status" aria-live="polite" [class.visible]="message()">
+    {{ message() }}
+  </div>
+</main>
+
+<dialog #sheet class="home-sheet" aria-labelledby="sheet-title" (close)="panelClosed()">
+  <div class="sheet-handle" aria-hidden="true"></div>
+  <button
+    type="button"
+    class="sheet-close liquid-glass liquid-glass--interactive"
+    aria-label="Fermer"
+    (click)="closePanel()"
+  >
+    <app-icon name="close" />
+  </button>
+
+  @switch (panel()) {
+    @case ('menu') {
+      <div class="brand-welcome">
+        <app-brand-mascot />
+        <p class="eyebrow">KEEPMESAFE</p>
+        <h1 id="sheet-title">À vos côtés.</h1>
+      </div>
+      <nav class="menu-links" aria-label="Menu principal">
+        <a routerLink="/notifications" (click)="closePanel()"
+          ><app-icon name="notifications" /> Notifications <app-icon name="arrow"
+        /></a>
+        <a routerLink="/account" (click)="closePanel()"
+          ><app-icon name="account_circle" /> Mon profil <app-icon name="arrow"
+        /></a>
+        <a routerLink="/trusted-contacts" (click)="closePanel()"
+          ><app-icon name="shield" /> Mes contacts de confiance <app-icon name="arrow"
+        /></a>
+        <a routerLink="/history/routes" (click)="closePanel()"
+          ><app-icon name="mode_of_travel" /> Historique des trajets <app-icon name="arrow"
+        /></a>
+        <a routerLink="/settings" (click)="closePanel()"
+          ><app-icon name="settings" /> Paramètres <app-icon name="arrow"
+        /></a>
+        <a routerLink="/history/reports" (click)="closePanel()"
+          ><app-icon name="warning" /> Historique des signalements <app-icon name="arrow"
+        /></a>
+        <a routerLink="/help" (click)="closePanel()"
+          ><app-icon name="help" /> Aide et assistance <app-icon name="arrow"
+        /></a>
+        <button type="button" class="mvp-secondary" (click)="logout()">Déconnexion</button>
+      </nav>
+    }
+    @case ('search') {
+      <p class="eyebrow">{{ favoriteKey() ? 'MES LIEUX' : 'EXPLORER' }}</p>
+      <h1 id="sheet-title">
+        {{ favoriteKey() ? 'Ajouter ' + favoriteTitle() : 'Où allons-nous ?' }}
+      </h1>
+      <form class="search-form" (ngSubmit)="search()">
+        <label for="place-query">Une adresse, un lieu ou une ville en France</label>
+        <div class="search-input liquid-glass">
+          <app-icon name="search" /><input
+            id="place-query"
+            name="query"
+            type="search"
+            autocomplete="off"
+            maxlength="200"
+            [ngModel]="query()"
+            (ngModelChange)="query.set($event)"
+            placeholder="Rechercher une adresse"
+          /><button type="submit" [disabled]="busy()" aria-label="Rechercher">
+            <app-icon name="arrow" />
+          </button>
+        </div>
+      </form>
+      <div class="search-feedback" role="status">
+        @if (busy()) {
+          <p>Recherche en cours…</p>
+        }
+        @if (searchError()) {
+          <p>{{ searchError() }}</p>
+        }
+        @if (searched() && !results().length) {
+          <p>Aucun lieu trouvé. Essayez une adresse plus précise.</p>
+        }
+      </div>
+      <ul class="search-results">
+        @for (place of results(); track $index) {
+          <li>
+            <button type="button" (click)="choosePlace(place)">
+              <app-icon name="pin" /><span>{{ place.label }}</span
+              ><app-icon name="arrow" />
+            </button>
+          </li>
+        }
+      </ul>
+      <p class="sheet-note">
+        Recherche via Géoplateforme IGN · BAN / BD TOPO.
+        {{ favoriteKey() ? 'Ce favori sera enregistré uniquement sur cet appareil.' : '' }}
+      </p>
+    }
+    @case ('favorite') {
+      <p class="eyebrow">MON LIEU ENREGISTRÉ</p>
+      <h1 id="sheet-title">{{ favoriteTitle() }}</h1>
+      <p class="favorite-address">{{ selectedFavorite()?.label }}</p>
+      <div class="sheet-actions">
+        <button
+          type="button"
+          class="sheet-action liquid-glass liquid-glass--interactive"
+          (click)="prepareFavoriteJourney()"
+        >
+          Itinéraire à pied <app-icon name="directions_walk" />
+        </button>
+        <button
+          type="button"
+          class="sheet-action liquid-glass liquid-glass--interactive"
+          (click)="closePanel()"
+        >
+          Voir sur la carte <app-icon name="arrow" />
+        </button>
+        <button type="button" class="text-action" (click)="openSearch(favoriteKey())">
+          Modifier l’adresse
+        </button>
+        <button type="button" class="text-action" (click)="removeFavorite()">
+          Supprimer ce favori
+        </button>
+      </div>
+    }
+    @case ('layers') {
+      <p class="eyebrow">AUTOUR DE VOUS</p>
+      <h1 id="sheet-title">Lire la carte</h1>
+      <div class="legend-row">
+        <span class="legend-dot partners"></span>
+        <div>
+          <h2>Safe places</h2>
+          <p>
+            Commissariats, gendarmeries et lieux « Demandez Angela » publiés en données ouvertes,
+            affichés en zoomant. Les boutiques partenaires arrivent bientôt.
+          </p>
+        </div>
+      </div>
+      <div class="legend-row">
+        <span class="legend-dot areas"></span>
+        <div>
+          <h2>Zones de vigilance</h2>
+          <p>
+            Aucune donnée disponible pour le moment. L’absence de zone ne garantit pas la sécurité
+            d’un lieu.
+          </p>
+        </div>
+      </div>
+      <div class="legend-row">
+        <span class="legend-dot saved"></span>
+        <div>
+          <h2>Mes lieux</h2>
+          <p>Retrouvez les adresses que vous enregistrez avec Maison, École et Travail.</p>
+        </div>
+      </div>
+      <p class="sheet-note">
+        Les filtres en haut de la carte permettent d’afficher ou de masquer chaque couche.
+      </p>
+    }
+  }
+</dialog>

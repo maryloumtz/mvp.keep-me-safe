@@ -1,0 +1,12 @@
+@if (!navigationUi.immersive()) {
+  <app-burger-menu />
+}
+<div class="ion-page" id="main-content">
+  @if (!navigationUi.immersive()) {
+    <app-app-header />
+  }
+  <ion-router-outlet />
+  @if (!navigationUi.immersive()) {
+    <app-bottom-navigation />
+  }
+</div>

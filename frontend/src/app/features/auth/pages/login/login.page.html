@@ -1,0 +1,124 @@
+<main class="login-page">
+  <div class="login-content">
+    <div class="brand login-reveal-block">
+      <app-animated-logo [animate]="false" /><span
+        #presenceAnchor
+        class="brand-presence"
+        aria-hidden="true"
+      ></span>
+    </div>
+
+    <header class="login-heading login-reveal-block">
+      <span class="brand-eyebrow">Un bout de chemin, ensemble</span>
+      <h1>Heureux de<br />vous revoir<span>.</span></h1>
+      <p>Vos prochains trajets commencent ici.</p>
+    </header>
+
+    <form #loginForm [formGroup]="form" (ngSubmit)="enterDemo()" novalidate>
+      <div class="field login-reveal-block">
+        <label for="demo-email">Adresse e-mail</label>
+        <div
+          class="input-surface liquid-glass"
+          [class.input-surface--invalid]="
+            form.controls.email.invalid && (form.controls.email.touched || submitted())
+          "
+        >
+          <span #mascotAnchor class="mascot-perch" aria-hidden="true"></span>
+          <app-icon name="mail" />
+          <input
+            id="demo-email"
+            name="demo-email"
+            type="email"
+            formControlName="email"
+            placeholder="vous@exemple.fr"
+            autocomplete="off"
+            autocapitalize="none"
+            spellcheck="false"
+            inputmode="email"
+            maxlength="254"
+            required
+            [attr.aria-invalid]="
+              form.controls.email.invalid && (form.controls.email.touched || submitted())
+            "
+            [attr.aria-describedby]="
+              form.controls.email.invalid && (form.controls.email.touched || submitted())
+                ? 'email-error'
+                : null
+            "
+          />
+        </div>
+        @if (form.controls.email.invalid && (form.controls.email.touched || submitted())) {
+          <p class="field-error" id="email-error">
+            {{
+              form.controls.email.hasError('required')
+                ? 'Saisissez votre adresse e-mail.'
+                : 'Saisissez une adresse au format vous@exemple.fr.'
+            }}
+          </p>
+        }
+      </div>
+
+      <div class="field login-reveal-block">
+        <label for="demo-password">Mot de passe</label>
+        <div
+          class="input-surface liquid-glass"
+          [class.input-surface--invalid]="
+            form.controls.password.invalid && (form.controls.password.touched || submitted())
+          "
+        >
+          <app-icon name="lock" />
+          <input
+            id="demo-password"
+            name="demo-password"
+            [type]="showPassword() ? 'text' : 'password'"
+            formControlName="password"
+            placeholder="Votre mot de passe"
+            autocomplete="new-password"
+            maxlength="128"
+            required
+            [attr.aria-invalid]="
+              form.controls.password.invalid && (form.controls.password.touched || submitted())
+            "
+            [attr.aria-describedby]="
+              form.controls.password.invalid && (form.controls.password.touched || submitted())
+                ? 'password-error'
+                : null
+            "
+          />
+          <button
+            type="button"
+            class="password-toggle"
+            [attr.aria-label]="
+              showPassword() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'
+            "
+            [attr.aria-pressed]="showPassword()"
+            aria-controls="demo-password"
+            (click)="showPassword.set(!showPassword())"
+          >
+            <app-icon [name]="showPassword() ? 'visibility_off' : 'visibility'" />
+          </button>
+        </div>
+        @if (form.controls.password.invalid && (form.controls.password.touched || submitted())) {
+          <p class="field-error" id="password-error">Saisissez votre mot de passe.</p>
+        }
+      </div>
+
+      @if (navigationError()) {
+        <p class="field-error" role="alert">{{ navigationError() }}</p>
+      }
+
+      <button
+        type="submit"
+        class="login-submit brand-action liquid-glass liquid-glass--interactive login-reveal-block"
+        [disabled]="submitting()"
+        [attr.aria-busy]="submitting()"
+      >
+        <span>{{ submitting() ? 'Ouverture…' : 'Se connecter' }}</span><app-icon name="arrow" />
+      </button>
+    </form>
+
+    <footer class="login-footer login-reveal-block">
+      <span aria-hidden="true"></span> Votre ville, à votre rythme.
+    </footer>
+  </div>
+</main>

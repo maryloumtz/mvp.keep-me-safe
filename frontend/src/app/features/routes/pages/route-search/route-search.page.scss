@@ -1,0 +1,70 @@
+@use 'sass:color';
+@use '../../../../../variables' as theme;
+@use '../../route-pages' as common;
+@include common.page;
+.departure-options {
+  display: flex;
+  justify-content: space-around;
+  gap: 18px;
+  margin: 20px 8px 32px;
+  button {
+    min-height: 46px;
+    padding: 10px 24px;
+    border-radius: 999px;
+    &[aria-pressed='true'] {
+      --glass-tint: #{color.change(theme.$quinary-color, $alpha: 0.55)};
+    }
+  }
+}
+.preferences-card {
+  padding: 28px 20px;
+  border: 1px solid #{color.change(white, $alpha: 0.14)};
+  border-radius: 24px;
+  background: linear-gradient(
+    145deg,
+    #{color.change(white, $alpha: 0.065)},
+    #{color.change(white, $alpha: 0.02)}
+  );
+  box-shadow: 0 16px 40px #{color.change(theme.$primary-color, $alpha: 0.2)};
+  margin-bottom: 26px;
+}
+.departure-date {
+  display: block;
+  font-size: 13px;
+  margin: 0 8px 28px;
+  input {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    padding: 12px;
+    border: 1px solid #ffc4cc40;
+    background: theme.$primary-color;
+    border-radius: 16px;
+    margin-top: 12px;
+    color-scheme: dark;
+  }
+}
+
+.search-controls {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.preferences-heading {
+  margin-bottom: 12px;
+  span {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #{color.mix(white, theme.$quinary-color, 70%)};
+  }
+  h2 {
+    font-size: 25px;
+    line-height: 1.2;
+    letter-spacing: -0.6px;
+    margin: 10px 0 0;
+    font-weight: 400;
+  }
+}

@@ -1,0 +1,127 @@
+<app-support-shell
+  title="On garde le lien."
+  subtitle="Les nouvelles de tes trajets, au même endroit."
+  eyebrow="Notifications"
+  [loading]="loading()"
+  [error]="error()"
+  [online]="api.online()"
+  (retry)="refresh()"
+>
+  @if (success()) {
+    <p class="mvp-card" role="status">{{ success() }}</p>
+  }
+  @for (journey of pendingJourneys(); track journey.id) {
+    <article class="mvp-card request">
+      <span class="request-label">Demande d’accompagnement</span>
+      <h2>Un bout de chemin avec {{ participants(journey) }} ?</h2>
+      <p class="mvp-muted">
+        {{ journey.departureAt | date: 'dd/MM/yyyy à HH:mm' }} ·
+        {{ (journey.shared.distance / 1000).toFixed(1) }} km ensemble
+      </p>
+      <a class="mvp-secondary" [routerLink]="['/navigation', journey.id]">Consulter le trajet</a>
+      <div class="actions">
+        <button
+          class="mvp-button"
+          type="button"
+          [disabled]="busy()"
+          (click)="respondJourney(journey, true)"
+        >
+          Accepter</button
+        ><button
+          class="mvp-secondary"
+          type="button"
+          [disabled]="busy()"
+          (click)="respondJourney(journey, false)"
+        >
+          Refuser
+        </button>
+      </div>
+    </article>
+  }
+  @for (request of incoming(); track request.id) {
+    <article class="mvp-card request">
+      <span class="request-label">Demande de contact</span>
+      <h2>{{ request.from.name }} souhaite reprendre contact</h2>
+      <p class="message">{{ request.message }}</p>
+      <p class="mvp-muted">
+        Ton accord ne partage ni ton numéro ni ta position. Il n’y a pas de conversation instantanée
+        dans ce MVP.
+      </p>
+      <div class="actions">
+        <button
+          class="mvp-button"
+          type="button"
+          [disabled]="busy() || blocked(request.from.id)"
+          (click)="respondContact(request, true)"
+        >
+          Accepter</button
+        ><button
+          class="mvp-secondary"
+          type="button"
+          [disabled]="busy()"
+          (click)="respondContact(request, false)"
+        >
+          Refuser
+        </button>
+      </div>
+      <button
+        class="mvp-secondary"
+        type="button"
+        [disabled]="busy() || blocked(request.from.id)"
+        (click)="block(request)"
+      >
+        {{ blocked(request.from.id) ? 'Personne bloquée' : 'Bloquer cette personne' }}
+      </button>
+    </article>
+  }
+  <div class="mvp-row filters" aria-label="Filtrer les notifications">
+    <button
+      class="mvp-secondary"
+      type="button"
+      [attr.aria-pressed]="!unreadOnly()"
+      (click)="unreadOnly.set(false)"
+    >
+      Toutes</button
+    ><button
+      class="mvp-secondary"
+      type="button"
+      [attr.aria-pressed]="unreadOnly()"
+      (click)="unreadOnly.set(true)"
+    >
+      Non lues · {{ unreadCount() }}
+    </button>
+  </div>
+  @if (!loading() && !visible().length) {
+    <section class="mvp-card">
+      <h2>Tout est calme ici.</h2>
+      <p class="mvp-muted">
+        {{
+          unreadOnly()
+            ? 'Tu as lu toutes tes notifications.'
+            : 'Les nouvelles de tes prochains trajets apparaîtront ici.'
+        }}
+      </p>
+      <a class="mvp-secondary" routerLink="/routes/search">Chercher un trajet</a>
+    </section>
+  }
+  @for (notice of visible(); track notice.id) {
+    <article class="mvp-card notice" [class.unread]="!notice.read">
+      <div class="mvp-row">
+        <h2>{{ notice.title }}</h2>
+        @if (!notice.read) {
+          <span class="unread-dot" aria-label="Non lue"></span>
+        }
+      </div>
+      <p>{{ notice.body }}</p>
+      <time class="mvp-muted">{{ notice.createdAt | date: 'dd/MM/yyyy à HH:mm' }}</time>
+      @if (notice.journeyId) {
+        <a class="mvp-secondary" [routerLink]="['/navigation', notice.journeyId]">Voir le trajet</a>
+      }
+      @if (!notice.read) {
+        <button class="mvp-secondary" type="button" [disabled]="busy()" (click)="read(notice)">
+          Marquer comme lue
+        </button>
+      }
+    </article>
+  }
+</app-support-shell>

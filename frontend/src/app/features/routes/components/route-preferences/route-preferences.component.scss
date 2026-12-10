@@ -1,0 +1,200 @@
+@use 'sass:color';
+@use '../../../../../variables' as theme;
+
+:host {
+  display: block;
+  --preference-muted: #{color.mix(white, theme.$primary-color, 64%)};
+  --preference-line: #{color.change(white, $alpha: 0.13)};
+}
+.preferences-intro {
+  color: var(--preference-muted);
+  font-size: 13px;
+  line-height: 1.65;
+  margin: 0 0 28px;
+  max-width: 34ch;
+}
+.preference-section {
+  min-width: 0;
+  margin: 0;
+  padding: 0 0 26px;
+  border: 0;
+  & + & {
+    padding-top: 26px;
+    border-top: 1px solid var(--preference-line);
+  }
+  &:last-of-type {
+    padding-bottom: 0;
+  }
+}
+legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  margin: 0 0 7px;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+}
+.section-description {
+  clear: both;
+  margin: 0 0 20px;
+  color: var(--preference-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.section-footnote {
+  margin: 14px 0 0;
+  color: var(--preference-muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+.preference-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 12px;
+}
+label {
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.full-width {
+  grid-column: 1 / -1;
+}
+.select-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--preference-line);
+  font-size: 14px;
+}
+select {
+  max-width: 70%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--preference-line);
+  border-radius: 12px;
+  background: color.change(white, $alpha: 0.035);
+  font: inherit;
+  font-size: 16px;
+  color: inherit;
+  color-scheme: dark;
+  option {
+    background: theme.$primary-color;
+  }
+}
+.input-shell {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  margin-top: 8px;
+  border: 1px solid var(--preference-line);
+  border-radius: 12px;
+  background: color.change(white, $alpha: 0.035);
+  &:focus-within {
+    border-color: color.mix(white, theme.$quinary-color, 70%);
+    box-shadow: 0 0 0 2px color.change(theme.$quinary-color, $alpha: 0.16);
+  }
+}
+input {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 12px 0 12px 12px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+  appearance: textfield;
+  &::-webkit-inner-spin-button {
+    appearance: none;
+  }
+  &::placeholder {
+    color: var(--preference-muted);
+    font-size: 13px;
+  }
+  &:focus-visible {
+    outline: none;
+  }
+}
+.unit {
+  flex: none;
+  padding: 0 12px 0 5px;
+  color: var(--preference-muted);
+  font-size: 12px;
+}
+select:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.journey-line {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 26px 0 24px;
+  span {
+    position: relative;
+    padding-top: 21px;
+    font-size: 10px;
+    color: var(--preference-muted);
+    text-align: center;
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: calc(50% - 4px);
+      width: 8px;
+      height: 8px;
+      border: 1px solid currentColor;
+      border-radius: 50%;
+    }
+    &:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      left: calc(50% + 9px);
+      width: calc(100% - 18px);
+      top: 4px;
+      border-top: 1px dashed currentColor;
+    }
+    &:nth-child(2),
+    &:nth-child(3) {
+      color: color.mix(white, theme.$senary-color, 65%);
+      &::before {
+        background: currentColor;
+      }
+    }
+    &:nth-child(2)::after {
+      border-top: 2px solid currentColor;
+    }
+  }
+}
+.share-control {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 14px;
+  .input-shell {
+    width: 126px;
+    margin: 0;
+  }
+}
+.preference-error {
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 20px 0 0;
+}
+@media (max-width: 359px) {
+  .preference-grid {
+    gap: 18px 8px;
+  }
+  input {
+    padding-left: 9px;
+  }
+  .unit {
+    padding-right: 9px;
+  }
+}

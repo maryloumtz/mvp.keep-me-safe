@@ -1,0 +1,42 @@
+// Vert réservé au statut « vérifié » : volontairement hors charte pour rester lisible comme un signal.
+$verified-green: #2fd07a;
+
+:host {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  vertical-align: middle;
+  color: $verified-green;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+:host(:not(.is-compact)) {
+  padding: 4px 10px 4px 6px;
+  border-radius: 999px;
+  background: rgba($verified-green, 0.12);
+  border: 1px solid rgba($verified-green, 0.35);
+}
+
+.verified-shield {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  filter: drop-shadow(0 0 4px rgba($verified-green, 0.55));
+}
+
+.verified-shield__body {
+  fill: rgba($verified-green, 0.2);
+  stroke: $verified-green;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+}
+
+.verified-shield__check {
+  fill: none;
+  stroke: $verified-green;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

@@ -1,0 +1,142 @@
+@use 'sass:color';
+@use '../../../../../variables' as theme;
+:host {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  pointer-events: none;
+  contain: paint;
+  background: theme.$dark-background-color;
+}
+.gradient-grain,
+.gradient-light,
+.veil {
+  position: absolute;
+  inset: 0;
+}
+.gradient-grain {
+  background: url('/assets/branding/brand-gradient-grain.svg') center / cover no-repeat;
+  opacity: 0.36;
+}
+.gradient-light {
+  background: url('/assets/branding/brand-gradient.svg') center / cover no-repeat;
+  opacity: 0.4;
+  mask-image: radial-gradient(ellipse at 75% 82%, #000, transparent 70%);
+  -webkit-mask-image: radial-gradient(ellipse at 75% 82%, #000, transparent 70%);
+}
+.contours {
+  position: absolute;
+  width: 115%;
+  height: 100%;
+  right: -52%;
+  top: -40%;
+  transform: rotate(-24deg);
+  opacity: 0.4;
+  overflow: visible;
+}
+.contour {
+  stroke-width: 22px;
+}
+.contour-0 {
+  stroke: theme.$secondary-color;
+}
+.contour-1 {
+  stroke: theme.$tertiary-color;
+}
+.contour-2 {
+  stroke: theme.$quartenary-color;
+}
+.contour-3 {
+  stroke: theme.$quinary-color;
+}
+.contour-4 {
+  stroke: theme.$senary-color;
+}
+.contour-5 {
+  stroke: theme.tint(theme.$senary-color, 50%);
+}
+.contour-6 {
+  stroke: theme.tint(theme.$quinary-color, 85%);
+}
+.journey {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  mask-image: linear-gradient(180deg, transparent 10%, #000 36%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 10%, #000 36%);
+  path {
+    stroke-linecap: round;
+  }
+}
+.path-glow {
+  stroke: theme.$quartenary-color;
+  stroke-width: 120;
+  opacity: 0.55;
+  filter: blur(20px);
+}
+.path-outer {
+  stroke: theme.$quartenary-color;
+  stroke-width: 100;
+  opacity: 0.55;
+  filter: blur(7px);
+}
+.path-middle {
+  stroke: theme.$quinary-color;
+  stroke-width: 65;
+  opacity: 0.8;
+  filter: blur(4px);
+}
+.path-inner {
+  stroke: theme.$senary-color;
+  stroke-width: 28;
+  opacity: 0.9;
+  filter: blur(2px);
+}
+.path-thread {
+  stroke: theme.tint(theme.$senary-color, 75%);
+  stroke-width: 2;
+  opacity: 0.72;
+}
+.veil {
+  background: linear-gradient(
+    180deg,
+    #{color.change(theme.$dark-background-color, $alpha: 0.18)},
+    #{color.change(theme.$dark-background-color, $alpha: 0.7)} 42%,
+    transparent 85%
+  );
+}
+:host(.is-contours) {
+  .contours {
+    opacity: 0.26;
+  }
+  .gradient-grain {
+    opacity: 0.2;
+  }
+  .gradient-light {
+    opacity: 0.15;
+  }
+  .veil {
+    background: linear-gradient(180deg, transparent, theme.$dark-background-color 80%);
+  }
+}
+:host(.is-animated) .journey path {
+  stroke-dasharray: 1;
+  animation: trace-journey 2.8s cubic-bezier(0.2, 0.65, 0.35, 1) both;
+}
+@keyframes trace-journey {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :host(.is-animated) .journey path {
+    animation: none;
+  }
+}

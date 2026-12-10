@@ -1,0 +1,126 @@
+<app-support-shell
+  backTo="/account"
+  title="Comme tu le préfères."
+  subtitle="Garde la main sur ton expérience et tes informations."
+  eyebrow="Paramètres"
+  [loading]="loading()"
+  [error]="error()"
+  [online]="api.online()"
+  (retry)="refresh()"
+>
+  @if (success()) {
+    <p class="mvp-card" role="status">{{ success() }}</p>
+  }
+  <form class="mvp-card" (ngSubmit)="save()">
+    <h2>Guidage et notifications</h2>
+    <label class="toggle"
+      ><span
+        ><strong>Guidage vocal</strong
+        ><small>Lire les indications pendant la navigation.</small></span
+      ><input
+        type="checkbox"
+        name="voice"
+        [(ngModel)]="voice"
+        (ngModelChange)="dirty = true"
+        [disabled]="!voiceAvailable"
+    /></label>
+    @if (voiceAvailable) {
+      <button class="mvp-secondary" type="button" (click)="testVoice()">
+        Essayer la voix française
+      </button>
+    } @else {
+      <p class="mvp-muted">
+        Synthèse vocale non prise en charge. Le guidage visuel reste disponible.
+      </p>
+    }
+    <label class="toggle"
+      ><span
+        ><strong>Notifications de navigation</strong
+        ><small>Autoriser les annonces utiles pendant le trajet.</small></span
+      ><input
+        type="checkbox"
+        name="notifications"
+        [(ngModel)]="notifications"
+        (ngModelChange)="dirty = true"
+    /></label>
+    <p class="mvp-muted">
+      Permission du navigateur :
+      {{
+        notificationStatus() === 'granted'
+          ? 'accordée'
+          : notificationStatus() === 'denied'
+            ? 'refusée'
+            : notificationStatus() === 'unsupported'
+              ? 'non prise en charge'
+              : 'pas encore demandée'
+      }}.
+    </p>
+    @if (notificationStatus() === 'default') {
+      <button class="mvp-secondary" type="button" (click)="permission()">
+        Demander l’autorisation
+      </button>
+    } @else if (notificationStatus() === 'denied') {
+      <p class="mvp-muted">
+        Pour changer ce choix, ouvre les permissions de ce site dans les paramètres du navigateur.
+      </p>
+    }
+    <p class="mvp-muted">
+      Le guidage vocal et les notifications du navigateur fonctionnent au premier plan sur les
+      plateformes compatibles. Leur fonctionnement écran verrouillé n’est pas garanti. Les
+      notifications internes restent consultables.
+    </p>
+    <button class="mvp-button" type="submit" [disabled]="busy() || loading()">
+      Enregistrer les préférences
+    </button>
+  </form>
+  <section class="mvp-card">
+    <h2>Localisation et confidentialité</h2>
+    <p>
+      Ta destination personnelle n’est pas partagée avec les accompagnateurs. Les autres personnes
+      voient ton statut de trajet, pas ta position GPS exacte.
+    </p>
+    <p class="mvp-muted">
+      La localisation se demande lorsque tu utilises la carte ou le guidage. Tu peux modifier son
+      autorisation dans les permissions du site ou de ton appareil.
+    </p>
+    <p class="mvp-muted">
+      Les contacts de confiance et commentaires de signalement sont privés. Les favoris sont
+      enregistrés sur cet appareil.
+    </p>
+    <a class="mvp-secondary" routerLink="/account">Gérer mes favoris et mon profil</a>
+  </section>
+  <section class="mvp-card">
+    <h2>Personnes bloquées</h2>
+    @if (!blocked().length) {
+      <p class="mvp-muted">Aucune personne bloquée.</p>
+    }
+    @for (profile of blocked(); track profile.id) {
+      <div class="blocked-row">
+        <span>{{ profile.name }}</span><button
+          class="mvp-secondary"
+          type="button"
+          [disabled]="busy()"
+          (click)="unblock(profile)"
+        >
+          Débloquer
+        </button>
+      </div>
+    }
+  </section>
+  <section class="mvp-card">
+    <h2>Ton compte</h2>
+    <p class="mvp-muted">Tes trajets et réglages restent liés à ce compte.</p>
+    <a class="mvp-secondary" routerLink="/help">Aide et assistance</a
+    ><button class="mvp-secondary" type="button" (click)="showLogout.set(true)">
+      Me déconnecter
+    </button>
+    @if (showLogout()) {
+      <p>Fermer cette session sur cet appareil ?</p>
+      <button class="mvp-button" type="button" [disabled]="busy()" (click)="logout()">
+        Confirmer la déconnexion</button
+      ><button class="mvp-secondary" type="button" (click)="showLogout.set(false)">
+        Rester connecté
+      </button>
+    }
+  </section>
+</app-support-shell>

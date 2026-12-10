@@ -1,0 +1,47 @@
+@use '../../../account/data/support-layout';
+
+:host {
+  display: block;
+  height: 100%;
+  overflow: auto;
+}
+.actions,
+.filters {
+  display: flex;
+  gap: 12px;
+}
+.actions > * {
+  flex: 1;
+}
+.request-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--mvp-accent);
+}
+.message {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.unread-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--mvp-accent);
+  flex-shrink: 0;
+}
+.notice.unread {
+  border-color: var(--mvp-accent);
+}
+.filters {
+  margin-bottom: 20px;
+}
+.filters button[aria-pressed='true'] {
+  border-color: var(--mvp-accent);
+}
+.notice h2 {
+  flex: 1;
+}
+.notice time {
+  font-size: 12px;
+}

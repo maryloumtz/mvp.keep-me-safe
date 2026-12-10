@@ -1,0 +1,70 @@
+<app-support-shell
+  backTo="/account"
+  title="Tes chemins partagés."
+  subtitle="Retrouve un rendez-vous à venir ou un trajet déjà parcouru."
+  eyebrow="Historique des trajets"
+  [loading]="loading()"
+  [error]="error()"
+  [online]="api.online()"
+  (retry)="refresh()"
+>
+  <div class="filters">
+    <button
+      class="mvp-secondary"
+      type="button"
+      [attr.aria-pressed]="filter() === 'all'"
+      (click)="filter.set('all')"
+    >
+      Tous</button
+    ><button
+      class="mvp-secondary"
+      type="button"
+      [attr.aria-pressed]="filter() === 'active'"
+      (click)="filter.set('active')"
+    >
+      À suivre</button
+    ><button
+      class="mvp-secondary"
+      type="button"
+      [attr.aria-pressed]="filter() === 'past'"
+      (click)="filter.set('past')"
+    >
+      Passés
+    </button>
+  </div>
+  @if (!loading() && !visible().length) {
+    <section class="mvp-card">
+      <h2>Ton prochain chemin t’attend.</h2>
+      <p class="mvp-muted">Aucun trajet dans cette sélection.</p>
+      <a class="mvp-button" routerLink="/routes/search">Trouver un accompagnement</a>
+    </section>
+  }
+  @for (journey of visible(); track journey.id) {
+    <article class="mvp-card">
+      <div class="mvp-row">
+        <span class="status">{{
+          myStage(journey) === 'arrived' ? 'Arrivé à destination' : labels[journey.status]
+        }}</span>
+      </div>
+      <h2>Avec {{ participants(journey) }}</h2>
+      <p class="mvp-muted">{{ journey.departureAt | date: 'dd/MM/yyyy à HH:mm' }}</p>
+      <div class="metrics">
+        <strong>{{ (journey.shared.distance / 1000).toFixed(1) }} km <small>ensemble</small></strong
+        ><strong
+          >{{ (journey.shared.duration / 60).toFixed(0) }} min <small>estimées</small></strong
+        >
+      </div>
+      <a class="mvp-button" [routerLink]="['/navigation', journey.id]">{{
+        myStage(journey) === 'arrived' ||
+        ['completed', 'cancelled', 'declined', 'expired'].includes(journey.status)
+          ? 'Consulter le trajet'
+          : 'Ouvrir mon trajet'
+      }}</a>
+      @if (myStage(journey) === 'arrived') {
+        <a class="mvp-secondary" [routerLink]="['/reviews', journey.id]"
+          >Mon avis et les contacts</a
+        >
+      }
+    </article>
+  }
+</app-support-shell>

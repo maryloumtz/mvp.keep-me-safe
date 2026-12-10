@@ -1,0 +1,115 @@
+@use 'sass:color';
+@use '../../../../../variables' as theme;
+:host {
+  display: block;
+}
+.result-card {
+  --glass-tint: #{color.change(theme.$primary-color, $alpha: 0.72)};
+  padding: 22px;
+  border-radius: 28px;
+  margin-bottom: 18px;
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  font-size: 22px;
+  background: linear-gradient(145deg, theme.$tertiary-color, theme.$quinary-color);
+  color: color.mix(white, theme.$quinary-color, 85%);
+}
+.profile {
+  flex: 1;
+  min-width: 0;
+}
+h3 {
+  font-size: 16px;
+  font-weight: 400;
+  margin: 0;
+  line-height: 1.35;
+}
+.points {
+  font-size: 11px;
+  margin: 5px 0 0;
+  color: theme.$senary-color;
+}
+.compatibility {
+  text-align: right;
+  strong {
+    display: block;
+    font-size: 17px;
+    font-weight: 400;
+  }
+  span {
+    font-size: 10px;
+  }
+  color: color.mix(white, theme.$senary-color, 55%);
+}
+.share-track {
+  height: 12px;
+  border: 1px solid #ffc4cc50;
+  border-radius: 999px;
+  background: #ffc4cc20;
+  margin: 14px 0 18px 64px;
+  overflow: hidden;
+  span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(
+      90deg,
+      theme.$quartenary-color,
+      theme.$quinary-color,
+      theme.$apricot-100
+    );
+  }
+}
+.result-info {
+  padding-left: 12px;
+  p {
+    font-size: 14px;
+    margin: 10px 0;
+    line-height: 1.4;
+  }
+  small {
+    font-size: 11px;
+    color: color.mix(white, theme.$quartenary-color, 50%);
+  }
+}
+.view-route {
+  --glass-tint: #{color.change(theme.$senary-color, $alpha: 0.32)};
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  text-align: center;
+  padding: 11px 16px;
+  min-height: 48px;
+  border-radius: 999px;
+  font-size: 18px;
+  margin-top: 18px;
+}
+@media (max-width: 359px) {
+  .result-card {
+    padding: 18px;
+  }
+  .avatar {
+    width: 42px;
+    height: 42px;
+  }
+  .compatibility span {
+    font-size: 9px;
+  }
+  h3 {
+    font-size: 14px;
+  }
+  .share-track {
+    margin-left: 54px;
+  }
+}

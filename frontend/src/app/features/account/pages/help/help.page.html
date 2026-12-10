@@ -1,0 +1,66 @@
+<app-support-shell
+  backTo="/account"
+  title="On t’accompagne."
+  subtitle="Les repères pour profiter sereinement de tes trajets."
+  eyebrow="Aide et assistance"
+>
+  <section class="mvp-card">
+    <h2>Un danger immédiat ?</h2>
+    <p>
+      KeepMeSafe ne surveille pas ton trajet et n’est pas connecté aux secours. Rapproche-toi d’un
+      lieu fréquenté si tu le peux et contacte directement les services d’urgence de ta région.
+    </p>
+    <p class="mvp-muted">Un signalement dans l’application ne déclenche pas d’intervention.</p>
+  </section>
+  <section class="mvp-card">
+    <details open>
+      <summary>Comment rejoindre un accompagnement ?</summary>
+      <p>
+        Cherche un trajet, consulte les personnes et envoie ta demande. Chaque participant concerné
+        doit l’accepter. Rejoins ensuite le point de rencontre et confirme volontairement la
+        présence des autres avant le départ ensemble.
+      </p>
+    </details>
+    <details>
+      <summary>La position GPS est imprécise</summary>
+      <p>
+        Vérifie les permissions de localisation et la connexion de ton appareil. Choisis une adresse
+        manuellement si nécessaire. Au point de rencontre et à destination, la confirmation reste
+        volontaire : le GPS n’est pas une preuve de sécurité.
+      </p>
+    </details>
+    <details>
+      <summary>Un participant est absent ou je veux partir</summary>
+      <p>
+        Depuis le trajet, tu peux signaler ton retard, annuler ou quitter l’accompagnement. Tu peux
+        continuer seul. Tu n’as jamais à poursuivre un trajet contre ton gré.
+      </p>
+    </details>
+    <details>
+      <summary>J’ai perdu la connexion</summary>
+      <p>
+        Les actions partagées nécessitent une réponse du serveur. À la reconnexion, ouvre ton trajet
+        depuis l’historique pour retrouver son dernier état enregistré. Une action en attente n’est
+        pas présentée comme réussie.
+      </p>
+    </details>
+    <details>
+      <summary>Mon SMS a-t-il été envoyé ?</summary>
+      <p>
+        KeepMeSafe prépare ton texte et ouvre l’application SMS compatible. Tu dois encore vérifier
+        les destinataires et envoyer le message. L’application ne reçoit aucune confirmation
+        d’envoi. Sur ordinateur, tu peux copier le texte.
+      </p>
+    </details>
+    <details>
+      <summary>Que signifie le bouclier vert ?</summary>
+      <p>
+        Il indique une personne dont l’identité a été vérifiée avec sa carte nationale d’identité.
+        Cela ne garantit pas son comportement : reste attentif·ve et signale tout problème.
+      </p>
+    </details>
+  </section>
+  <a class="mvp-button" routerLink="/settings">Ouvrir les paramètres</a
+  ><a class="mvp-secondary" routerLink="/reports/create">Signaler une situation</a
+  ><a class="mvp-secondary" routerLink="/home">Retrouver la carte</a>
+</app-support-shell>

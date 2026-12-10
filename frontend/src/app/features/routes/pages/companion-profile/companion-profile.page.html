@@ -1,0 +1,25 @@
+<main class="mvp-page">
+  <app-back-button fallback="/routes/results" label="Retour aux résultats" />
+  @if (profile(); as person) {
+    <section class="mvp-card">
+      <img class="profile-avatar" [src]="person.avatar" alt="Avatar de {{ person.name }}" />
+      <h1>{{ person.name }}, {{ person.age }} ans</h1>
+      @if (person.verified) {
+        <app-verified-identity-badge />
+      }
+      <div class="profile-metrics">
+        <strong>{{ person.points }}<small>points communautaires</small></strong
+        ><strong>{{ person.completed }}<small>accompagnements</small></strong>
+      </div>
+      <p class="mvp-muted">
+        Les points communautaires ne garantissent pas la sécurité d’une personne. Les destinations
+        et coordonnées privées ne sont pas publiques.
+      </p>
+    </section>
+  } @else {
+    <h1>Profil indisponible</h1>
+  }
+  @if (error()) {
+    <p class="mvp-error" role="alert">{{ error() }}</p>
+  }
+</main>

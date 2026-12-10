@@ -1,0 +1,26 @@
+<div class="filters" role="group" aria-label="Couches de la carte">
+  <button
+    type="button"
+    class="filter liquid-glass liquid-glass--interactive"
+    [attr.aria-pressed]="layers().partners"
+    (click)="changed.emit('partners')"
+  >
+    <app-icon name="shield" /> Safe places
+  </button>
+  <button
+    type="button"
+    class="filter liquid-glass liquid-glass--interactive"
+    [attr.aria-pressed]="layers().areas"
+    (click)="changed.emit('areas')"
+  >
+    <app-icon name="warning" /> Vigilance
+  </button>
+  <button
+    type="button"
+    class="filter liquid-glass liquid-glass--interactive"
+    [attr.aria-pressed]="layers().favorites"
+    (click)="changed.emit('favorites')"
+  >
+    <app-icon name="pin" /> Mes lieux
+  </button>
+</div>

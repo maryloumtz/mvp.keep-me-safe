@@ -1,0 +1,51 @@
+stages: [verify]
+
+default:
+  image: node:26.14.0-bookworm-slim
+
+variables:
+  NG_CLI_ANALYTICS: 'false'
+  SCARF_ANALYTICS: 'false'
+
+frontend:
+  stage: verify
+  script:
+    - cd frontend
+    - npm ci --no-fund
+    - npm run lint
+    - npm run format:check
+    - npm run build:development
+    - npm run build:staging
+    - npm run build:production
+    - cd ..
+    - node scripts/check-walking-route.mjs
+    - node scripts/check-companion-routes.mjs
+    - node scripts/check-mvp-session.mjs
+    - node scripts/check-navigation.mjs
+    - node --test frontend/src/app/features/account/data/support-helpers.test.mjs
+  artifacts:
+    paths: [frontend/dist/]
+    expire_in: 1 week
+
+backend:
+  stage: verify
+  script:
+    - cd backend
+    - npm ci --no-fund
+    - npm run lint
+    - npm run format:check
+    - npm test
+    - npm run test:e2e
+    - npm run build
+  artifacts:
+    paths: [backend/dist/]
+    expire_in: 1 week
+
+compose:
+  stage: verify
+  image: docker:29.8.0-cli
+  script:
+    # Valeurs non secrètes pour validation syntaxique seulement ; aucun conteneur lancé.
+    - POSTGRES_PASSWORD=ci-validation-only REDIS_PASSWORD=ci-validation-only docker compose --env-file .env.example --profile app config --quiet
+    - POSTGRES_PASSWORD=ci-validation-only REDIS_PASSWORD=ci-validation-only docker compose --env-file infrastructure/docker/.env.staging.example --profile app config --quiet
+    - POSTGRES_PASSWORD=ci-validation-only REDIS_PASSWORD=ci-validation-only docker compose --env-file infrastructure/docker/.env.production.example --profile app config --quiet

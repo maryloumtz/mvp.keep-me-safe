@@ -1,0 +1,81 @@
+<app-support-shell
+  title="À ton rythme."
+  subtitle="Ton profil, tes habitudes et tes prochains bouts de chemin."
+  eyebrow="Mon compte"
+  [loading]="loading()"
+  [error]="error()"
+  [online]="api.online()"
+  (retry)="refresh()"
+>
+  @if (success()) {
+    <p class="mvp-card" role="status">{{ success() }}</p>
+  }
+  @if (api.me(); as me) {
+    <section class="mvp-card">
+      <div class="mvp-row">
+        <img class="mvp-avatar profile-avatar" [src]="me.avatar" alt="Avatar de {{ me.name }}" />
+        <div>
+          <h2>{{ me.name }}</h2>
+          <p class="mvp-muted">{{ me.age }} ans</p>
+          @if (me.verified) {
+            <app-verified-identity-badge />
+          }
+        </div>
+      </div>
+      <div class="metrics">
+        <strong>{{ me.points }}<small>points communautaires</small></strong
+        ><strong>{{ me.completed }}<small>accompagnements</small></strong>
+      </div>
+      <p class="mvp-muted">
+        Les points communautaires ne garantissent pas la sécurité d’une personne.
+      </p>
+    </section>
+    <form class="mvp-card" (ngSubmit)="save()">
+      <h2>Les présentations</h2>
+      <label class="mvp-field"
+        >Ton prénom public<input
+          name="name"
+          [(ngModel)]="name"
+          (ngModelChange)="dirty = true"
+          required
+          maxlength="40"
+          autocomplete="given-name"
+      /></label>
+      <h2>Tes préférences de trajet</h2>
+      <app-route-preferences [value]="preferences()" (changed)="patchPreferences($event)" /><button
+        class="mvp-button"
+        type="submit"
+        [disabled]="busy()"
+      >
+        {{ busy() ? 'Enregistrement…' : 'Enregistrer mes préférences' }}
+      </button>
+    </form>
+    <section class="mvp-card">
+      <h2>Tes lieux favoris</h2>
+      <p class="mvp-muted">
+        Conservés uniquement sur cet appareil et partagés avec la carte. Ne sont pas communiqués aux
+        accompagnateurs.
+      </p>
+      @for (item of favoriteOptions; track item.key) {
+        <div class="favorite">
+          <app-route-place-picker
+            [label]="item.label"
+            [value]="favorites()[item.key] ?? null"
+            (selected)="favorite(item.key, $event)"
+          />
+          @if (favorites()[item.key]) {
+            <button class="mvp-secondary" type="button" (click)="favorite(item.key, null)">
+              Retirer {{ item.label }}
+            </button>
+          }
+        </div>
+      }
+    </section>
+    <section class="mvp-card links">
+      <a routerLink="/trusted-contacts">Mes contacts de confiance <span>→</span></a
+      ><a routerLink="/history/routes">Mes trajets <span>→</span></a
+      ><a routerLink="/settings">Paramètres et confidentialité <span>→</span></a
+      ><a routerLink="/help">Aide et assistance <span>→</span></a>
+    </section>
+  }
+</app-support-shell>

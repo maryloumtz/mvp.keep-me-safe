@@ -1,0 +1,57 @@
+@use '../../../account/data/support-layout';
+
+:host {
+  display: block;
+  height: 100%;
+  overflow: auto;
+}
+.rating {
+  margin: 24px 0;
+  padding: 0;
+  border: 0;
+}
+.rating legend {
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+.stars {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+}
+.stars button {
+  width: 48px;
+  height: 48px;
+  font-size: 34px;
+  background: transparent;
+  color: #ffffff40;
+  border: 0;
+  border-radius: 12px;
+}
+.stars button.selected {
+  color: var(--mvp-accent);
+}
+.stars button:focus-visible {
+  outline: 2px solid currentColor;
+}
+.contact-details {
+  border-top: 1px solid #ffffff26;
+  margin-top: 24px;
+  padding-top: 12px;
+}
+.contact-details summary {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.saved-review {
+  margin: 24px 0;
+}
+.saved-review p,
+.contact-message {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

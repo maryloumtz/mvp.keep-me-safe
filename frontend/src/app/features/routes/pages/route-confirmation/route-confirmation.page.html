@@ -1,0 +1,72 @@
+<main class="mvp-page confirmation">
+  <app-back-button fallback="/home" label="Retour à la carte" />
+  <app-brand-mascot />
+  @if (session.journey(); as journey) {
+    <p class="eyebrow">SESSION PARTAGÉE</p>
+    <h1>{{ labels[journey.status] }}</h1>
+    <section class="mvp-card">
+      @if (journey.status === 'pending') {
+        <p>
+          Chaque participant reçoit une notification. Le trajet commencera après l’accord de tout le
+          groupe.
+        </p>
+      }
+      @for (person of journey.participants; track person.profile.id) {
+        <div class="mvp-row participant">
+          <img class="mvp-avatar" [src]="person.profile.avatar" alt="" />
+          <span class="participant-name"
+            >{{ person.profile.name }}
+            @if (person.profile.verified) {
+              <app-verified-identity-badge [compact]="true" />
+            }
+          </span>
+          <span class="mvp-badge" [class.is-ok]="person.accepted">{{
+            person.accepted ? 'Accepté' : 'En attente'
+          }}</span>
+        </div>
+      }
+      @if (journey.status === 'pending') {
+        @if (!session.self()?.accepted) {
+          <button class="mvp-button" [disabled]="session.busy()" (click)="session.act('accept')">
+            Accepter le trajet
+          </button>
+          <button
+            class="mvp-secondary"
+            [disabled]="session.busy()"
+            (click)="session.act('decline')"
+          >
+            Refuser
+          </button>
+        }
+        <button class="mvp-secondary" [disabled]="session.busy()" (click)="session.act('cancel')">
+          Annuler ma demande
+        </button>
+      } @else if (journey.status === 'accepted' || journey.status === 'shared') {
+        <a class="mvp-button" [routerLink]="['/navigation', journey.id]"
+          >Rejoindre le trajet confirmé</a
+        >
+      } @else if (journey.status === 'completed') {
+        <a class="mvp-button" [routerLink]="['/navigation', journey.id, 'completed']"
+          >Voir mon récapitulatif</a
+        >
+      } @else {
+        <p>Tu peux rechercher un nouvel accompagnement ou poursuivre depuis la carte.</p>
+        <a class="mvp-button" [routerLink]="['/navigation', journey.id]"
+          >Continuer mon trajet seul</a
+        >
+        <a class="mvp-secondary" routerLink="/routes/search">Rechercher un autre trajet</a>
+      }
+    </section>
+  } @else if (session.loading()) {
+    <h1>Récupération du trajet…</h1>
+  }
+  @if (!session.api.online()) {
+    <p class="mvp-error">
+      Connexion interrompue. Le dernier état reste affiché ; il sera récupéré à la reconnexion.
+    </p>
+  }
+  @if (session.error()) {
+    <p class="mvp-error" role="alert">{{ session.error() }}</p>
+    <button class="mvp-secondary" (click)="session.refresh()">Réessayer</button>
+  }
+</main>

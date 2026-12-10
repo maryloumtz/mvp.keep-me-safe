@@ -1,0 +1,23 @@
+@use '../../../variables' as theme;
+:host {
+  overflow: hidden;
+  background: theme.$dark-background-color;
+}
+.auth-surface {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.screen-reader-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.auth-backdrop {
+  z-index: 0;
+  pointer-events: none;
+}

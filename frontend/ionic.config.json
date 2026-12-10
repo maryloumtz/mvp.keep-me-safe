@@ -1,0 +1,5 @@
+{
+  "name": "TakeMeSafe",
+  "type": "angular-standalone",
+  "integrations": { "capacitor": {} }
+}

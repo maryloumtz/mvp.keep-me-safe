@@ -1,0 +1,157 @@
+@use 'sass:color';
+@use '../../../../../variables' as theme;
+
+:host {
+  display: block;
+  width: min(76vw, 360px);
+}
+
+.logo-scene {
+  position: relative;
+  isolation: isolate;
+}
+
+.brand-logo {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+// Les tracés et les yeux proviennent du SVG fourni, sans déformation permanente.
+.logo-light {
+  fill: color.change(theme.$dark-glass-color, $alpha: 1);
+}
+
+.logo-accent {
+  fill: theme.$senary-color;
+}
+
+.logo-halo {
+  position: absolute;
+  z-index: -1;
+  inset: -65% -15%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse,
+    color.change(theme.$quartenary-color, $alpha: 0.15),
+    color.change(theme.$tertiary-color, $alpha: 0.08) 40%,
+    transparent 68%
+  );
+  pointer-events: none;
+}
+
+.logo-mark,
+.logo-eyes,
+.logo-pin,
+.logo-name,
+.logo-baseline {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.logo-scene--animated {
+  .logo-mark {
+    animation: mark-arrival 3s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .logo-eyes {
+    animation: eyes-blink 380ms ease-in-out 850ms both;
+  }
+
+  .logo-pin {
+    animation: pin-arrival 700ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+  }
+
+  .logo-name {
+    animation: name-reveal 950ms cubic-bezier(0.22, 1, 0.36, 1) 1450ms both;
+  }
+
+  .logo-baseline {
+    animation: name-reveal 950ms cubic-bezier(0.22, 1, 0.36, 1) 1650ms both;
+  }
+
+  .logo-halo {
+    animation: halo-arrival 3.2s ease-out both;
+  }
+}
+
+@keyframes mark-arrival {
+  0% {
+    opacity: 0;
+    transform: translate(124px, 16px) scale(0.88);
+  }
+  18%,
+  40% {
+    opacity: 1;
+    transform: translate(124px, 0) scale(1);
+  }
+  80%,
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+}
+
+@keyframes eyes-blink {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  45%,
+  55% {
+    transform: scaleY(0.12);
+  }
+}
+
+@keyframes pin-arrival {
+  from {
+    opacity: 0;
+    transform: translateY(-12px) rotate(-8deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(0);
+  }
+}
+
+@keyframes name-reveal {
+  from {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+    transform: translateX(0);
+  }
+}
+
+@keyframes halo-arrival {
+  0% {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+  45% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-scene--animated {
+    .logo-mark,
+    .logo-eyes,
+    .logo-pin,
+    .logo-name,
+    .logo-baseline,
+    .logo-halo {
+      animation: none;
+    }
+  }
+}

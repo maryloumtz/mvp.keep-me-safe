@@ -1,0 +1,399 @@
+<main class="navigation-page">
+  <app-map
+    [sharedRoute]="geometry()"
+    [reports]="reports()"
+    [route]="active()?.coordinates ?? null"
+    [travelled]="travelled()"
+    (status)="gpsMessage.set($event)"
+  />
+  <header class="nav-header">
+    <app-back-button fallback="/home" label="Retour, trajet conservé" />
+    <div>
+      <p>ÉTAPE {{ step() }} / 3</p>
+      <h1>{{ titles[stage()] }}</h1>
+    </div>
+    <button
+      class="round liquid-glass"
+      (click)="guidance.toggleVoice()"
+      [attr.aria-label]="guidance.voice() ? 'Couper le guidage vocal' : 'Activer le guidage vocal'"
+    >
+      <app-icon [name]="guidance.voice() ? 'volume_up' : 'volume_off'" />
+    </button>
+  </header>
+  @if (active()) {
+    <section class="guidance liquid-glass" aria-live="polite">
+      <app-icon [name]="guidance.current()?.symbol ?? 'straight'" />
+      <div>
+        <strong>{{ guidance.current()?.text }}</strong><small
+          >Indication issue du tracé · vérifie la signalisation sur place</small
+        >
+      </div>
+    </section>
+  }
+  <div class="map-actions">
+    <button class="round liquid-glass" (click)="recenter()" aria-label="Recentrer sur ma position">
+      <app-icon name="my_location" />
+    </button>
+    <a
+      class="round liquid-glass"
+      routerLink="/reports/create"
+      [queryParams]="reportQuery()"
+      aria-label="Signaler un incident"
+      ><app-icon name="report"
+    /></a>
+    <button
+      class="round safety-button"
+      (click)="safety.set(!safety())"
+      aria-label="Actions de sécurité"
+    >
+      <app-icon name="shield" />
+    </button>
+  </div>
+  <section
+    class="navigation-sheet liquid-glass"
+    [class.active-leg]="!!active()"
+    aria-label="État du trajet"
+  >
+    @if (session.journey(); as journey) {
+      @if (!session.api.online()) {
+        <p class="mvp-error" role="status">
+          Hors connexion. État conservé ; synchronisation à la reconnexion. Les validations
+          nécessitent le serveur.
+        </p>
+      }
+      @if (session.error()) {
+        <p class="mvp-error" role="alert">{{ session.error() }}</p>
+        <button class="mvp-secondary" (click)="session.refresh()">
+          Réessayer la synchronisation
+        </button>
+      }
+      <div class="peer-list">
+        @for (peer of session.peers(); track peer.profile.id) {
+          <div class="peer">
+            <img class="mvp-avatar" [src]="peer.profile.avatar" alt="" />
+            <div>
+              <strong
+                >{{ peer.profile.name }}
+                @if (peer.profile.verified) {
+                  <app-verified-identity-badge [compact]="true" />
+                }</strong
+              ><small
+                >{{ labels[peer.stage] }}
+                @if (peer.etaSeconds !== null && peer.stage === 'to_meeting') {
+                  · {{ formatDuration(peer.etaSeconds!) }} estimées
+                }
+              </small>
+            </div>
+            @if (peer.confirmed) {
+              <span class="presence">✓ Présence confirmée</span>
+            }
+          </div>
+        }
+      </div>
+      @if (journey.status === 'pending') {
+        <p>Le groupe doit encore accepter avant de rejoindre le point de rencontre.</p>
+        <a class="mvp-button" [routerLink]="['/routes/confirmation', journey.id]"
+          >Voir la demande</a
+        >
+      } @else if (interrupted() && stage() !== 'solo' && stage() !== 'arrived') {
+        <h2>La rencontre n’aura pas lieu</h2>
+        <p>Tu peux poursuivre ton trajet en autonomie.</p>
+        <button class="mvp-button" [disabled]="session.busy()" (click)="alone()">
+          Continuer seul
+        </button>
+      } @else {
+        @switch (stage()) {
+          @case ('preparing') {
+            <h2>Retrouve ton groupe</h2>
+            <p>
+              Point de rencontre commun sur la carte. Les positions précises des autres restent
+              privées.
+            </p>
+            <button
+              class="mvp-button"
+              [disabled]="session.busy()"
+              (click)="action('start_meeting')"
+            >
+              {{
+                recalculating()
+                  ? 'Calcul depuis ma position…'
+                  : journey.myBefore
+                    ? 'Lancer le trajet vers la rencontre'
+                    : 'Calculer mon trajet GPS vers la rencontre'
+              }}
+            </button>
+            @if (!journey.myBefore) {
+              <p class="mvp-muted">{{ gpsMessage() }}</p>
+              <button class="mvp-secondary" [disabled]="session.busy()" (click)="manualMeeting()">
+                Je confirme être déjà au point de rencontre
+              </button>
+            }
+          }
+          @case ('to_meeting') {
+            <div class="metrics">
+              <strong>{{ formatDuration(remainingDuration()) }}</strong><span
+                >{{ formatDistance(remainingDistance()) }} jusqu’à la rencontre</span
+              >
+            </div>
+            @if (nearby()) {
+              <p class="presence">
+                Tu sembles proche du point de rencontre. Vérifie le lieu et confirme sur place.
+              </p>
+            }
+            <button
+              class="mvp-button"
+              [disabled]="session.busy()"
+              (click)="action('arrive_meeting')"
+            >
+              Je suis au point de rencontre
+            </button>
+          }
+          @case ('waiting') {
+            <h2>Tu es arrivé au point de rencontre !</h2>
+            <p>{{ arrivedCount() }} / {{ journey.participants.length }} personnes arrivées</p>
+            @if (!session.self()?.confirmed) {
+              <p>
+                Confirme uniquement après avoir retrouvé physiquement les autres participants. Le
+                GPS ne confirme pas leur présence.
+              </p>
+              <button
+                class="mvp-button"
+                [disabled]="session.busy() || arrivedCount() !== journey.participants.length"
+                (click)="action('confirm_presence')"
+              >
+                Confirmer la présence
+                {{
+                  session.peers().length > 1 ? 'de mes accompagnateurs' : 'de mon accompagnateur'
+                }}
+              </button>
+            } @else {
+              <p class="presence">
+                Ta confirmation a été enregistrée. En attente des autres confirmations.
+              </p>
+            }
+            <button
+              class="mvp-button"
+              [disabled]="session.busy() || !session.ready() || !!journey.meetingProposal"
+              (click)="action('start_shared')"
+            >
+              Lancer le trajet ensemble
+            </button>
+          }
+          @case ('shared') {
+            <h2>Vous êtes {{ journey.participants.length }} sur ce trajet</h2>
+            <div class="metrics">
+              <strong>{{ formatDuration(remainingDuration()) }}</strong><span
+                >Encore {{ formatDistance(remainingDistance()) }} ensemble</span
+              >
+            </div>
+            <button
+              class="mvp-button"
+              [disabled]="session.busy()"
+              (click)="action('arrive_separation')"
+            >
+              Je suis au point de séparation
+            </button>
+          }
+          @case ('separated') {
+            <h2>Ton trajet accompagné est terminé !</h2>
+            <p>
+              {{ formatDistance(journey.shared.distance) }} ensemble ·
+              {{ formatDuration(journey.shared.duration) }} estimées
+            </p>
+            <p>
+              {{
+                journey.myAfter
+                  ? formatDistance(journey.myAfter.distance) +
+                    ' · ' +
+                    formatDuration(journey.myAfter.duration) +
+                    ' jusqu’à ta destination personnelle'
+                  : 'Choisis ta propre destination pour poursuivre seul, ou indique explicitement que ta destination se trouve ici.'
+              }}
+            </p>
+            @if (journey.myAfter) {
+              <button class="mvp-button" [disabled]="session.busy()" (click)="action('start_solo')">
+                Lancer la suite de mon itinéraire
+              </button>
+            } @else {
+              <ng-container [ngTemplateOutlet]="privateDestinationPicker" />
+              <button
+                class="mvp-secondary"
+                [disabled]="session.busy()"
+                (click)="action('start_solo')"
+              >
+                Ma destination est ici : aucune dernière portion
+              </button>
+            }
+          }
+          @case ('solo') {
+            <h2>Tu termines en autonomie</h2>
+            @if (!journey.myAfter) {
+              <p>
+                Ton accompagnement est quitté. Choisis ta destination privée pour poursuivre depuis
+                ta position actuelle.
+              </p>
+              <ng-container [ngTemplateOutlet]="privateDestinationPicker" />
+            }
+            @if (active()) {
+              <div class="metrics">
+                <strong>{{ formatDuration(remainingDuration()) }}</strong><span
+                  >{{ formatDistance(remainingDistance()) }} jusqu’à ta destination</span
+                >
+              </div>
+            }
+            <p class="arrival-note">
+              Confirme ton arrivée une fois sur place, même si le GPS est imprécis.
+            </p>
+            <button
+              class="mvp-button"
+              [disabled]="session.busy()"
+              (click)="action('arrive_destination')"
+            >
+              Je suis bien arrivé à destination
+            </button>
+          }
+          @case ('left') {
+            <p>Tu as quitté le groupe. Ton choix ne bloque pas la suite des autres participants.</p>
+            <button class="mvp-button" [disabled]="session.busy()" (click)="alone()">
+              Continuer seul
+            </button>
+          }
+        }
+      }
+      @if (active()) {
+        <progress [value]="fraction()" max="1" aria-label="Progression de l’étape"></progress>
+      }
+      @if (active() && gpsMessage().startsWith('Permission GPS refusée')) {
+        <p class="compact-gps-error" role="status">
+          Permission GPS refusée · confirmation manuelle disponible.
+        </p>
+      }
+      @if (offRoute()) {
+        <p class="mvp-error">
+          Tu sembles avoir quitté le tracé. Ouvre les options pour recalculer.
+        </p>
+      }
+      <details class="journey-options">
+        <summary>Options du trajet</summary>
+        @if (active()) {
+          <p class="mvp-muted gps-status">{{ gpsMessage() }}</p>
+          <div class="mvp-row">
+            <button class="mvp-secondary" (click)="startGps()">
+              {{ gpsActive() ? 'Recentrer GPS' : 'Activer / reprendre le GPS' }}</button><button
+              class="mvp-secondary"
+              (click)="guidance.enableNotifications()"
+            >
+              Notifications
+            </button>
+          </div>
+          @if (offRoute()) {
+            <p class="mvp-error">Tu sembles avoir quitté le tracé.</p>
+            <button class="mvp-secondary" [disabled]="recalculating()" (click)="recalculate()">
+              {{ recalculating() ? 'Calcul…' : 'Recalculer cette étape' }}
+            </button>
+          }
+          <p class="mvp-muted">
+            GPS, voix et notifications de guidage fonctionnent au premier plan. Garde cette page
+            ouverte.
+          </p>
+        }
+        @if (guidance.event()) {
+          <p class="presence" role="status">{{ guidance.event() }}</p>
+        }
+        @if (guidance.feedback()) {
+          <p class="mvp-muted" role="status">{{ guidance.feedback() }}</p>
+        }
+        @if (journey.meetingProposal; as proposal) {
+          <div class="mvp-card">
+            <strong>Nouveau point de rencontre proposé</strong>
+            <p>
+              {{ proposal.point.lat.toFixed(5) }}, {{ proposal.point.lng.toFixed(5) }} ·
+              {{ proposal.approvedIds.length }} accords sur {{ journey.participants.length }}
+            </p>
+            <p>Le point actuel reste actif jusqu’à l’accord unanime.</p>
+            <button
+              class="mvp-secondary"
+              [disabled]="
+                session.busy() || proposal.approvedIds.includes(session.api.me()?.id ?? '')
+              "
+              (click)="session.act('approve_meeting')"
+            >
+              Accepter ce point
+            </button>
+          </div>
+        }
+        @if (
+          ['preparing', 'to_meeting', 'waiting', 'shared'].includes(stage()) &&
+          journey.status !== 'pending'
+        ) {
+          <details class="incident-options">
+            <summary>Retard, absence ou changement de plan</summary>
+            @if (stage() !== 'shared') {
+              <button
+                class="mvp-secondary"
+                [disabled]="session.busy()"
+                (click)="session.act('delay', { etaSeconds: 600 })"
+              >
+                Prévenir : j’ai 10 minutes de retard</button
+              ><button class="mvp-secondary" [disabled]="session.busy()" (click)="proposeMeeting()">
+                Proposer ma position comme rendez-vous
+              </button>
+            }
+            <button class="mvp-secondary" [disabled]="session.busy()" (click)="alone()">
+              Quitter l’accompagnement et continuer seul
+            </button>
+          </details>
+        }
+      </details>
+    } @else {
+      <h2>{{ session.loading() ? 'Récupération du trajet…' : 'Trajet indisponible' }}</h2>
+      @if (session.error()) {
+        <p class="mvp-error" role="alert">{{ session.error() }}</p>
+        <button class="mvp-secondary" (click)="session.refresh()">Réessayer</button>
+      }
+    }
+  </section>
+  @if (safety()) {
+    <section
+      class="safety-panel mvp-card"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Actions de sécurité"
+    >
+      <button class="mvp-secondary" (click)="safety.set(false)">Fermer</button>
+      <h2>Besoin d’aide ?</h2>
+      <p>
+        Préviens tes proches en silence et trouve un commissariat ou un lieu sûr proche. En cas de
+        danger immédiat, appelle le 112 : l’application ne contacte pas les secours.
+      </p>
+      <a class="mvp-button" routerLink="/sos" [queryParams]="sosQuery()"
+        >SOS discret : prévenir mes proches</a
+      ><a class="mvp-secondary" href="tel:112">Appeler le 112</a
+      ><a class="mvp-secondary" routerLink="/reports/create" [queryParams]="reportQuery()"
+        >Signaler un incident</a
+      >
+    </section>
+  }
+</main>
+
+<ng-template #privateDestinationPicker>
+  <app-route-place-picker
+    label="Ma destination personnelle"
+    [value]="finalDestination()"
+    (selected)="finalDestination.set($event)"
+  />
+  <p class="mvp-muted">
+    Cette destination reste privée.
+    {{ stage() === 'separated' ? 'Le point de séparation' : 'Ta position GPS actuelle' }} et
+    l’arrivée sont transmis à IGN pour trouver un chemin piéton.
+  </p>
+  <button
+    class="mvp-button"
+    [disabled]="session.busy() || recalculating() || !finalDestination()"
+    (click)="startPrivateFinal()"
+  >
+    {{
+      recalculating() ? 'Calcul de ma dernière portion…' : 'Calculer et lancer ma dernière portion'
+    }}
+  </button>
+</ng-template>

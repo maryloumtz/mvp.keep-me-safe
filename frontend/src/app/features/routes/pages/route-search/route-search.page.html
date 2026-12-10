@@ -1,0 +1,77 @@
+<div class="route-art" aria-hidden="true"><app-brand-landscape /></div>
+<main class="routes-page">
+  <app-route-header />
+  <fieldset class="search-controls" [disabled]="busy()">
+    <section class="route-fields liquid-glass" aria-label="Départ et arrivée">
+      <app-route-place-picker
+        label="Point de départ"
+        [allowCurrent]="true"
+        [value]="store.draft().start"
+        (selected)="store.patch({ start: $event })"
+      />
+      <app-route-place-picker
+        label="Point d’arrivée"
+        [value]="store.draft().destination"
+        (selected)="store.patch({ destination: $event })"
+      />
+    </section>
+    <h2>Heure de départ ?</h2>
+    <div class="departure-options" role="group" aria-label="Heure de départ">
+      <button
+        class="liquid-glass liquid-glass--interactive"
+        type="button"
+        [attr.aria-pressed]="store.draft().when === 'now'"
+        (click)="store.patch({ when: 'now' })"
+      >
+        Maintenant
+      </button>
+      <button
+        class="liquid-glass liquid-glass--interactive"
+        type="button"
+        [attr.aria-pressed]="store.draft().when === 'later'"
+        (click)="store.patch({ when: 'later' })"
+      >
+        Plus tard
+      </button>
+    </div>
+    @if (store.draft().when === 'later') {
+      <label class="departure-date"
+        >Heure de départ aujourd’hui<input
+          type="time"
+          [ngModel]="store.draft().departureLocal"
+          (ngModelChange)="store.patch({ departureLocal: $event })"
+      /></label>
+    }
+    <section class="preferences-card" aria-label="Préférences d’accompagnement">
+      <header class="preferences-heading">
+        <span>L’accompagnement</span>
+        <h2>Tes critères, ton trajet.</h2>
+      </header>
+      <app-route-preferences
+        [value]="store.preferences()"
+        (changed)="store.patchPreferences($event)"
+      />
+    </section>
+  </fieldset>
+  <p class="privacy-note">
+    Au clic sur Rechercher, ton départ et ton arrivée sont transmis à IGN pour calculer le trajet à
+    pied en France.
+  </p>
+  <div class="feedback" role="status">
+    @if (error()) {
+      <p>{{ error() }}</p>
+    }
+    @if (busy()) {
+      <p>Calcul du trajet à pied…</p>
+    }
+  </div>
+  <button
+    class="primary-action brand-action liquid-glass liquid-glass--interactive"
+    type="button"
+    [disabled]="busy()"
+    [attr.aria-busy]="busy()"
+    (click)="submit()"
+  >
+    {{ busy() ? 'Recherche en cours…' : 'Rechercher' }}
+  </button>
+</main>

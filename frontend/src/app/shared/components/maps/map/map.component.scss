@@ -1,0 +1,218 @@
+@use 'sass:color';
+@use '../../../../../variables' as theme;
+app-map {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.kms-map {
+  --map-background: #{color.mix(white, theme.$dark-background-color, 7%)};
+  --map-park: #{color.mix(theme.$tertiary-color, theme.$dark-background-color, 40%)};
+  --map-water: #{color.adjust(theme.$dark-background-color, $lightness: -3%)};
+  --map-road: #{color.mix(white, theme.$primary-color, 21%)};
+  --map-main-road: #{color.mix(white, theme.$primary-color, 38%)};
+  --map-text: #{color.mix(white, theme.$primary-color, 67%)};
+  --map-warning: #{theme.$quinary-color};
+  --map-attention: #{theme.$senary-color};
+  --map-solo: #{color.mix(white, theme.$route-color, 40%)};
+  // Tracé néon : rose de la charte, cœur éclairci pour l'effet tube lumineux.
+  --map-route: #{theme.$route-color};
+  --map-route-core: #{color.mix(white, theme.$route-color, 65%)};
+  position: relative;
+  width: 100%;
+  height: 100%;
+  &__canvas {
+    width: 100%;
+    height: 100%;
+    background: theme.$dark-background-color;
+  }
+  .maplibregl-map {
+    font-family: Lato, sans-serif;
+  }
+  .maplibregl-ctrl-bottom-right {
+    z-index: 450;
+  }
+  .maplibregl-ctrl-attrib {
+    background: color.change(theme.$dark-background-color, $alpha: 0.9);
+    color: color.mix(white, theme.$primary-color, 75%);
+    font-size: 10px;
+    line-height: 12px;
+    a {
+      color: inherit;
+    }
+  }
+  .maplibregl-ctrl-attrib-button {
+    filter: invert(1);
+  }
+  .maplibregl-popup-content {
+    color: color.mix(white, theme.$quinary-color, 80%);
+    background: theme.$primary-color;
+    border: 1px solid theme.$quartenary-color;
+    border-radius: 12px;
+    box-shadow: none;
+    padding: 10px 14px;
+  }
+  .maplibregl-popup-anchor-bottom .maplibregl-popup-tip {
+    border-top-color: theme.$primary-color;
+  }
+  &__error {
+    position: absolute;
+    z-index: 450;
+    top: 100px;
+    left: 16px;
+    right: 16px;
+    margin: auto;
+    max-width: 380px;
+    padding: 12px;
+    background: theme.$primary-color;
+    border-radius: 16px;
+    color: white;
+    font:
+      13px Lato,
+      sans-serif;
+  }
+  &__error button {
+    background: transparent;
+    color: inherit;
+    text-decoration: underline;
+    padding: 8px;
+  }
+}
+.kms-map-marker {
+  width: 20px;
+  height: 20px;
+  border: 3px solid color.mix(white, theme.$quinary-color, 80%);
+  border-radius: 50%;
+  background: theme.$quartenary-color;
+  box-shadow: 0 0 0 6px color.change(theme.$quartenary-color, $alpha: 0.2);
+  cursor: pointer;
+  &--partner {
+    background: theme.$senary-color;
+  }
+  // Lieux sûrs publics : pastille avec pictogramme, plus discrète que les étapes du trajet.
+  &--police,
+  &--angela {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 1.5px solid white;
+    color: white;
+    background: color.mix(theme.$senary-color, theme.$primary-color, 82%);
+    box-shadow: 0 0 0 5px color.change(theme.$senary-color, $alpha: 0.18);
+    .material-symbols-outlined {
+      font-size: 15px;
+      line-height: 1;
+      font-variation-settings: 'FILL' 1;
+    }
+  }
+  &--angela {
+    background: theme.$route-color;
+    box-shadow: 0 0 0 5px color.change(theme.$route-color, $alpha: 0.18);
+  }
+  &--position {
+    width: 16px;
+    height: 16px;
+    background: theme.$quinary-color;
+    border-color: white;
+  }
+  &--route {
+    // Les étapes du trajet restent lisibles au-dessus des signalements approximatifs.
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: 10px;
+    height: 10px;
+    padding: 0;
+    color: theme.$primary-color;
+    border: 1.5px solid white;
+    background: color.mix(white, theme.$quartenary-color, 62%);
+    box-shadow: none;
+    font:
+      900 12px Lato,
+      sans-serif;
+
+    // Keep the map coordinate precise while providing a larger touch target.
+    &::before {
+      content: '';
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: transparent;
+    }
+
+    > span:first-child {
+      display: none;
+    }
+  }
+  &--route-meeting,
+  &--route-separation {
+    background: theme.$senary-color;
+  }
+  &--route-meeting {
+    border-radius: 50%;
+  }
+  &--route-separation {
+    border-radius: 2px;
+  }
+  &--route-end {
+    border-radius: 2px;
+  }
+  &__label {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    padding: 4px 7px;
+    border-radius: 6px;
+    background: color.change(theme.$primary-color, $alpha: 0.94);
+    color: white;
+    white-space: nowrap;
+    font-size: 10px;
+    font-weight: 700;
+    pointer-events: auto;
+  }
+  &--route-meeting &__label {
+    right: auto;
+    left: 14px;
+    top: auto;
+    bottom: 14px;
+  }
+  &--route-separation &__label {
+    top: auto;
+    bottom: 14px;
+  }
+  // Étiquette combinée (plus longue) : côté droit pour ne pas sortir de l'écran au départ.
+  &--route-merged &__label {
+    right: auto;
+    left: 14px;
+  }
+  &--route-end &__label {
+    right: auto;
+    left: 14px;
+  }
+  &:focus-visible {
+    outline: 3px solid white;
+    outline-offset: 6px;
+  }
+}
+
+.kms-map-marker--report {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  border-width: 2px;
+  font:
+    bold 15px Lato,
+    sans-serif;
+  background: theme.$quinary-color;
+  color: theme.$dark-background-color;
+  box-shadow: 0 0 0 5px #{color.change(theme.$quinary-color, $alpha: 0.18)};
+}

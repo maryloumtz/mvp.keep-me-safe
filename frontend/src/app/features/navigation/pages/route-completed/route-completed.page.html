@@ -1,0 +1,60 @@
+<main class="mvp-page finish-page">
+  @if (session.journey(); as journey) {
+    @if (session.self()?.stage === 'arrived') {
+      <div class="arrival-art">
+        <app-brand-mascot /><span class="arrival-check" aria-hidden="true">✓</span>
+      </div>
+      <p class="eyebrow">TON ARRIVÉE EST CONFIRMÉE</p>
+      <h1>Tu es bien arrivé à destination !</h1>
+      <p class="welcome">Un bout de chemin ensemble.<br />Et te voilà chez toi.</p>
+      <section class="mvp-card">
+        <div class="recap">
+          <div>
+            <strong>{{ formatDistance(totalDistance()) }}</strong><span>trajet prévu</span>
+          </div>
+          <div>
+            <strong>{{ formatDuration(totalDuration()) }}</strong><span>durée estimée</span>
+          </div>
+        </div>
+        <p>
+          {{ formatDistance(journey.shared.distance) }} prévus ensemble · {{ share() }} % du trajet
+        </p>
+        <div class="companions">
+          @for (peer of session.peers(); track peer.profile.id) {
+            <div>
+              <img class="mvp-avatar" [src]="peer.profile.avatar" alt="Avatar illustré" /><span>{{
+                peer.profile.name
+              }}</span>
+            </div>
+          }
+        </div>
+        <p class="mvp-muted">
+          Récapitulatif de l’itinéraire prévu. Les distances réellement parcourues ne sont pas
+          certifiées.
+        </p>
+      </section>
+      <h2>Un mot pour ton accompagnement ?</h2>
+      <p>Tu peux donner ton avis ou proposer de reprendre contact. Cette étape est facultative.</p>
+      <a class="mvp-button" [routerLink]="['/reviews', journey.id]">Noter ou reprendre contact</a>
+      <a
+        class="mvp-secondary"
+        routerLink="/trusted-contacts/message"
+        [queryParams]="{ journey: journey.id }"
+        >Passer et prévenir mes proches</a
+      >
+      <a class="mvp-secondary" routerLink="/home">Terminer et revenir à la carte</a>
+      <p class="mvp-muted">
+        Une arrivée confirmée dans l’application ne constitue pas une garantie de sécurité physique.
+      </p>
+    } @else {
+      <h1>Ton trajet est encore en cours</h1>
+      <a class="mvp-button" [routerLink]="['/navigation', journey.id]">Reprendre mon trajet</a>
+    }
+  } @else {
+    <h1>Récupération du récapitulatif…</h1>
+  }
+  @if (session.error()) {
+    <p class="mvp-error" role="alert">{{ session.error() }}</p>
+    <button class="mvp-secondary" (click)="session.refresh()">Réessayer</button>
+  }
+</main>

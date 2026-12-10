@@ -1,0 +1,160 @@
+<app-support-shell
+  title="Comment était le chemin ?"
+  subtitle="Un avis, un mot, ou simplement passer. C’est toi qui choisis."
+  eyebrow="Après le trajet"
+  [loading]="loading()"
+  [error]="error()"
+  [online]="api.online()"
+  (retry)="refresh()"
+>
+  @if (success()) {
+    <p class="mvp-card" role="status">{{ success() }}</p>
+  }
+  @if (journey(); as trip) {
+    @if (!eligible()) {
+      <section class="mvp-card">
+        <h2>
+          {{ trip.startedAt ? 'Termine d’abord ton trajet.' : 'Pas d’accompagnement à évaluer.' }}
+        </h2>
+        <p class="mvp-muted">
+          L’avis et la demande de contact nécessitent une portion réellement partagée, puis ta
+          confirmation d’arrivée.
+        </p>
+        <a class="mvp-button" [routerLink]="['/navigation', trip.id]">Retrouver mon trajet</a>
+      </section>
+    } @else {
+      @for (person of participants(); track person.id) {
+        <article class="mvp-card">
+          <div class="mvp-row">
+            <img class="mvp-avatar" [src]="person.avatar" alt="" />
+            <div>
+              <h2>
+                {{ person.name }}
+                @if (person.verified) {
+                  <app-verified-identity-badge [compact]="true" />
+                }
+              </h2>
+              <p class="mvp-muted">{{ person.age }} ans</p>
+            </div>
+          </div>
+          @if (saved(person.id); as review) {
+            <section class="saved-review">
+              <strong>Ton avis a été enregistré · {{ review.stars }} / 5</strong>
+              <p>{{ review.comment || 'Merci pour ton retour.' }}</p>
+            </section>
+          } @else if (blocked(person.id)) {
+            <p class="mvp-muted">
+              Cette personne est bloquée. Tu peux toujours signaler une situation.
+            </p>
+          } @else {
+            <form (ngSubmit)="review(person)">
+              <fieldset class="rating">
+                <legend>Ton expérience avec {{ person.name }}</legend>
+                <div class="stars">
+                  @for (star of stars; track star) {
+                    <button
+                      type="button"
+                      [attr.aria-label]="star + (star === 1 ? ' étoile' : ' étoiles')"
+                      [attr.aria-pressed]="drafts[person.id].stars === star"
+                      [class.selected]="drafts[person.id].stars >= star"
+                      (click)="drafts[person.id].stars = star"
+                    >
+                      ★
+                    </button>
+                  }
+                </div>
+              </fieldset>
+              <label class="mvp-field"
+                >Ton commentaire <span class="mvp-muted">(facultatif)</span
+                ><textarea
+                  [name]="'review-' + person.id"
+                  [attr.name]="'review-' + person.id"
+                  [(ngModel)]="drafts[person.id].comment"
+                  rows="3"
+                  maxlength="1000"
+                  placeholder="Ce que tu as apprécié, ce qui pourrait être mieux…"
+                ></textarea></label
+              ><button
+                class="mvp-button"
+                type="submit"
+                [disabled]="busy() || !drafts[person.id].stars"
+              >
+                Enregistrer mon avis
+              </button>
+            </form>
+          }
+          <details class="contact-details">
+            <summary>Reprendre contact (facultatif)</summary>
+            @if (blocked(person.id)) {
+              <p class="mvp-muted">
+                Cette personne est bloquée. Les demandes de contact sont désactivées.
+              </p>
+            } @else if (contact(person.id); as request) {
+              <p class="mvp-muted">
+                {{
+                  request.status === 'accepted'
+                    ? 'Demande de contact acceptée.'
+                    : request.status === 'declined'
+                      ? 'Demande de contact refusée. Ce choix est respecté.'
+                      : 'Une demande est en attente de réponse.'
+                }}
+              </p>
+              <p class="contact-message">{{ request.message }}</p>
+              @if (request.to.id === api.me()?.id && request.status === 'pending') {
+                <a class="mvp-secondary" routerLink="/notifications">Répondre à cette demande</a>
+              }
+            } @else {
+              <form (ngSubmit)="requestContact(person)">
+                <p class="mvp-muted">
+                  Envoie une seule demande. Aucun numéro de téléphone n’est communiqué
+                  automatiquement.
+                </p>
+                <label class="mvp-field"
+                  >Ton message<textarea
+                    [name]="'contact-' + person.id"
+                    [attr.name]="'contact-' + person.id"
+                    [(ngModel)]="drafts[person.id].message"
+                    maxlength="500"
+                    rows="3"
+                    required
+                    placeholder="Merci pour ce bout de chemin !"
+                  ></textarea></label
+                ><button
+                  class="mvp-secondary"
+                  type="submit"
+                  [disabled]="busy() || !drafts[person.id].message.trim()"
+                >
+                  Envoyer une demande de contact
+                </button>
+              </form>
+            }
+          </details>
+          <button
+            class="mvp-secondary"
+            type="button"
+            [disabled]="busy() || blocked(person.id)"
+            (click)="block(person)"
+          >
+            {{ blocked(person.id) ? 'Personne bloquée' : 'Bloquer cette personne' }}
+          </button>
+        </article>
+      }
+      <p class="mvp-muted">
+        Un avis ne remplace pas un signalement. Les points communautaires ne garantissent pas la
+        sécurité d’une personne.
+      </p>
+      <a class="mvp-secondary" routerLink="/reports/create">Signaler une situation</a>
+    }
+    <a
+      class="mvp-button"
+      routerLink="/trusted-contacts/message"
+      [queryParams]="{ journey: trip.id }"
+      >Continuer · prévenir mes proches</a
+    ><a
+      class="mvp-secondary"
+      routerLink="/trusted-contacts/message"
+      [queryParams]="{ journey: trip.id }"
+      >Passer l’avis et la demande de contact</a
+    >
+  }
+</app-support-shell>

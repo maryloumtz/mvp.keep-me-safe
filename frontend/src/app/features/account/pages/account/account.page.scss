@@ -1,0 +1,45 @@
+@use '../../data/support-layout';
+
+:host {
+  display: block;
+  height: 100%;
+  overflow: auto;
+}
+.profile-avatar {
+  width: 72px;
+  height: 72px;
+}
+.metrics {
+  display: flex;
+  gap: 28px;
+  margin: 24px 0;
+}
+.metrics strong {
+  font-size: 28px;
+}
+.metrics small {
+  font-size: 11px;
+  display: block;
+  font-weight: 400;
+  opacity: 0.7;
+}
+.favorite {
+  margin: 24px 0;
+}
+.links a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: inherit;
+  text-decoration: none;
+  min-height: 56px;
+  gap: 16px;
+  border-bottom: 1px solid #ffffff1a;
+}
+.links a:last-child {
+  border-bottom: 0;
+}
+app-route-preferences {
+  display: block;
+  margin: 20px 0;
+}

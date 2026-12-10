@@ -1,0 +1,75 @@
+<app-support-shell
+  title="Un signalement utile."
+  subtitle="Partage ce que tu as constaté pour aider la communauté."
+  eyebrow="Sur ton chemin"
+  [loading]="loading()"
+  [error]="error()"
+  [online]="api.online()"
+  (retry)="refresh()"
+>
+  @if (recorded(); as report) {
+    <section class="mvp-card confirmation" role="status">
+      <span class="confirmation-mark" aria-hidden="true">✓</span>
+      <h2>Merci pour ta contribution.</h2>
+      <p>Ton signalement a bien été enregistré.</p>
+      <p class="mvp-muted">
+        Ton commentaire reste dans ton historique personnel. La carte ne présente qu’une position
+        approximative.
+      </p>
+      <a class="mvp-button" [routerLink]="returnTo">{{
+        returnTo === '/home' ? 'Retour à la carte' : 'Reprendre mon trajet'
+      }}</a><a class="mvp-secondary" routerLink="/history/reports">Voir mes signalements</a>
+    </section>
+  } @else {
+    <section class="mvp-card" aria-label="Créer un signalement">
+      <label class="mvp-field"
+        >Que s’est-il passé ?<select name="category" [(ngModel)]="category" required>
+          <option value="" disabled>Choisir une catégorie</option>
+          @for (item of categories; track item) {
+            <option [value]="item">{{ item }}</option>
+          }
+        </select></label
+      >
+      <label class="mvp-field"
+        >Un détail à ajouter <span class="mvp-muted">(facultatif)</span
+        ><textarea
+          name="comment"
+          [(ngModel)]="comment"
+          maxlength="1000"
+          rows="4"
+          placeholder="Décris la situation sans nom, numéro ou information permettant d’identifier quelqu’un."
+        ></textarea>
+      </label>
+      <app-route-place-picker
+        label="Lieu du signalement"
+        [value]="location()"
+        (selected)="choose($event)"
+      />
+      <button class="mvp-secondary" type="button" [disabled]="locating()" (click)="locate()">
+        {{ locating() ? 'Localisation…' : 'Utiliser ma position' }}
+      </button>
+      @if (location(); as point) {
+        <p class="mvp-muted">
+          {{ point.label }} · {{ point.lat.toFixed(5) }}, {{ point.lng.toFixed(5) }}
+        </p>
+        <label class="check-row"
+          ><input type="checkbox" name="confirmed" [(ngModel)]="confirmed" />Je confirme que cet
+          emplacement correspond au signalement.</label
+        >
+      }
+      <p class="mvp-muted">
+        Un signalement ne contacte pas les secours. En cas de danger immédiat, utilise les services
+        d’urgence.
+      </p>
+      <button
+        class="mvp-button"
+        type="button"
+        (click)="submit()"
+        [disabled]="busy() || loading() || !confirmed || !category"
+      >
+        {{ busy() ? 'Enregistrement…' : 'Enregistrer le signalement' }}
+      </button>
+      <a class="mvp-secondary" [routerLink]="returnTo">Annuler et revenir</a>
+    </section>
+  }
+</app-support-shell>

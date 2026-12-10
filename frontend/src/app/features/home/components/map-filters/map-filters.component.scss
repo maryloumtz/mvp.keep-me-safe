@@ -1,0 +1,37 @@
+@use 'sass:color';
+@use '../../../../../variables' as theme;
+:host {
+  display: block;
+  min-width: 0;
+}
+.filters {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 4px 2px 8px;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+.filter {
+  --glass-tint: #{color.change(theme.$primary-color, $alpha: 0.8)};
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 15px;
+  border-radius: 999px;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+  app-icon {
+    width: 16px;
+    height: 16px;
+  }
+  &[aria-pressed='false'] {
+    opacity: 0.58;
+  }
+}

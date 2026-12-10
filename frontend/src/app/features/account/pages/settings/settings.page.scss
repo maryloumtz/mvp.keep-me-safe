@@ -1,0 +1,35 @@
+@use '../../data/support-layout';
+
+:host {
+  display: block;
+  height: 100%;
+  overflow: auto;
+}
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 20px 0;
+}
+.toggle small {
+  display: block;
+  font-size: 12px;
+  line-height: 1.6;
+  opacity: 0.7;
+  margin-top: 8px;
+}
+.toggle input {
+  height: 26px;
+  width: 26px;
+  flex-shrink: 0;
+}
+.blocked-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.blocked-row button {
+  width: auto;
+}

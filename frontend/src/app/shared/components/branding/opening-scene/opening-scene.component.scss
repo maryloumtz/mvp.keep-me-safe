@@ -1,0 +1,42 @@
+@use 'sass:color';
+@use '../../../../../variables' as theme;
+:host {
+  --energy-core: #{theme.$brand-50};
+  --energy-warm: #{theme.$senary-color};
+  --energy-glow: #{color.change(theme.$senary-color, $alpha: 0.5)};
+  --energy-clear: #{color.change(theme.$senary-color, $alpha: 0)};
+  position: absolute;
+  inset: 0;
+  z-index: 1000;
+  display: block;
+  overflow: hidden;
+  pointer-events: none;
+  contain: paint;
+}
+.splash-stage {
+  position: absolute;
+  inset: 0;
+  display: none;
+  will-change: transform;
+}
+.opening-logo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(72vw, 320px);
+  transform: translate(-50%, -50%);
+  app-animated-logo {
+    width: 100%;
+  }
+}
+.logo-ink {
+  opacity: 0;
+  will-change: clip-path, opacity;
+}
+canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}

@@ -1,0 +1,137 @@
+@use '../../../../../variables' as theme;
+:host {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  width: 82px;
+  // Deux découpes complémentaires du même SVG, avec un recouvrement à l'épaule.
+  --body-cut: polygon(
+    0 0,
+    100% 0,
+    100% 34%,
+    76% 38%,
+    70% 44%,
+    79% 58%,
+    100% 62%,
+    100% 100%,
+    0 100%
+  );
+  --arm-cut: polygon(69% 43%, 76% 38%, 100% 34%, 100% 62%, 78% 59%);
+  aspect-ratio: 208/297;
+  pointer-events: none;
+  transform-origin: 50% 100%;
+  will-change: transform;
+}
+.figure {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform: scale(var(--mascot-width, 1), var(--mascot-height, 1));
+  transform-origin: 50% 100%;
+}
+.face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.front {
+  opacity: var(--mascot-front, 1);
+}
+.back {
+  opacity: calc(1 - var(--mascot-front, 1));
+  transform: scaleX(-1);
+}
+.skin,
+.original-skin,
+.features,
+.eyes,
+.rounding,
+.arm {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.body-cut {
+  clip-path: var(--body-cut);
+}
+.arm-cut {
+  clip-path: var(--arm-cut);
+}
+.arm {
+  transform-origin: 74% 51%;
+  transform: rotate(var(--mascot-arm, 0deg));
+}
+.skin,
+.original-skin,
+.features,
+.rounding {
+  mask: url('/assets/branding/mascot.svg') center/contain no-repeat;
+  -webkit-mask: url('/assets/branding/mascot.svg') center/contain no-repeat;
+}
+.original-skin {
+  // Calque de couleur extrait à l'identique du SVG fourni, sans les yeux ni le cœur.
+  background: url('/assets/branding/mascot-body.png') center / 100% 100% no-repeat;
+}
+.features img {
+  position: absolute;
+  pointer-events: none;
+}
+.heart {
+  left: 25.3378%;
+  top: 32.7468%;
+  width: 69.2474%;
+  height: 48.8624%;
+}
+.eyes-mask {
+  opacity: var(--mascot-eyes, 1);
+}
+.eyes {
+  transform: translateX(var(--mascot-face-x, 0%)) scaleX(var(--mascot-face-width, 1));
+  transform-origin: 45% 25%;
+}
+.eye {
+  width: 48.9348%;
+  height: 37.3749%;
+  transform: scaleY(var(--mascot-blink, 1));
+  transform-origin: 50% 50%;
+}
+.eye-left {
+  left: 10.5641%;
+  top: 6.0505%;
+}
+.eye-right {
+  left: 31.8009%;
+  top: 3.7045%;
+}
+.contact-shadow {
+  position: absolute;
+  left: 21%;
+  bottom: 1%;
+  width: 58%;
+  height: 5%;
+  border-radius: 50%;
+  background: rgba(theme.$primary-color, 0.45);
+  filter: blur(2px);
+  opacity: var(--mascot-shadow, 0);
+  transform: scaleX(var(--mascot-width, 1));
+}
+.skin {
+  background: radial-gradient(
+    ellipse at 45% 57%,
+    theme.$tertiary-color,
+    theme.$secondary-color 34%,
+    theme.$primary-color 72%
+  );
+  box-shadow: inset -10px -2px 20px rgba(theme.$primary-color, 0.55);
+}
+.rounding {
+  opacity: var(--mascot-depth, 0);
+  background: radial-gradient(
+    ellipse at var(--mascot-light, 50%) 35%,
+    transparent 20%,
+    rgba(theme.$primary-color, 0.65) 80%
+  );
+}

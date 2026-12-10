@@ -1,0 +1,51 @@
+<article class="result-card liquid-glass">
+  <header>
+    <span class="avatar" aria-hidden="true">{{ offer().initials }}</span>
+    <div class="profile">
+      <h3>
+        {{ offer().name }}{{ offer().age ? ', ' + offer().age + ' ans' : '' }}
+        @if (verified()) {
+          <app-verified-identity-badge [compact]="true" />
+        }
+      </h3>
+      @if (offer().points) {
+        <p class="points">{{ offer().points }} pts</p>
+      }
+    </div>
+    <div class="compatibility">
+      <strong>{{ offer().sharedPercent }}%</strong><span>trajet partagé</span>
+    </div>
+  </header>
+  <div
+    class="share-track"
+    role="meter"
+    aria-label="Proportion de trajet partagé"
+    [attr.aria-valuenow]="offer().sharedPercent"
+    aria-valuemin="0"
+    aria-valuemax="100"
+  >
+    <span [style.width.%]="offer().sharedPercent"></span>
+  </div>
+  <div class="result-info">
+    @if (verified()) {
+      <app-verified-identity-badge />
+    } @else {
+      <small>{{ identityLabel() }}</small>
+    }
+    <p>Départ à {{ time() }}</p>
+    <p>
+      Rencontre à {{ formatDistance(offer().soloBeforeDistance) }} ·
+      {{ formatDuration(offer().meetingDuration) }}
+    </p>
+    <p>{{ formatDistance(offer().sharedDistance) }} ensemble</p>
+    @if (offer().completed) {
+      <small>{{ offer().completed }} accompagnements</small>
+    }
+  </div>
+  <a
+    class="view-route brand-action liquid-glass liquid-glass--interactive"
+    [routerLink]="['/routes/details', offer().id]"
+    [attr.aria-label]="'Voir le trajet avec ' + offer().name"
+    >Voir le trajet</a
+  >
+</article>

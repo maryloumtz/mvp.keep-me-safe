@@ -1,0 +1,114 @@
+@use 'sass:color';
+@use '../../../variables' as theme;
+@mixin page {
+  :host {
+    display: block;
+    position: absolute;
+    inset: 0;
+    isolation: isolate;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    color: color.mix(white, theme.$quinary-color, 83%);
+    background: theme.$dark-background-color;
+    font-family: Lato, sans-serif;
+  }
+  .route-art {
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 680px;
+    max-height: 100dvh;
+    pointer-events: none;
+  }
+  .routes-page {
+    max-width: 620px;
+    min-height: 100%;
+    margin: auto;
+    padding: calc(24px + env(safe-area-inset-top)) 24px calc(124px + env(safe-area-inset-bottom));
+  }
+  button,
+  input,
+  select {
+    font: inherit;
+    color: inherit;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    opacity: 0.55;
+    cursor: wait;
+  }
+  .route-fields {
+    --glass-tint: #{color.change(theme.$primary-color, $alpha: 0.62)};
+    border-radius: 28px;
+    padding: 24px;
+    display: grid;
+    gap: 24px;
+    margin-bottom: 28px;
+  }
+  h2 {
+    font-size: 16px;
+    font-weight: 400;
+    margin: 26px 8px 18px;
+  }
+  p {
+    line-height: 1.55;
+  }
+  .primary-action {
+    --glass-tint: #{color.change(theme.$senary-color, $alpha: 0.32)};
+    min-height: 54px;
+    width: 100%;
+    border-radius: 999px;
+    font-size: 19px;
+    padding: 12px 20px;
+  }
+  .secondary-action {
+    min-height: 44px;
+    background: transparent;
+    text-decoration: underline;
+  }
+  .privacy-note {
+    font-size: 11px;
+    color: color.mix(white, theme.$tertiary-color, 65%);
+    line-height: 1.6;
+    margin: 18px 8px 24px;
+  }
+  .feedback {
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 16px 8px;
+  }
+  .empty-state {
+    padding: 26px;
+    border-radius: 28px;
+    text-align: center;
+    app-brand-mascot {
+      --mascot-size: 74px;
+      margin: 0 auto 18px;
+    }
+    a {
+      color: inherit;
+      display: inline-block;
+      padding: 12px;
+    }
+  }
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+  @media (max-width: 359px) {
+    .routes-page {
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+    .route-fields {
+      padding: 20px;
+    }
+  }
+}

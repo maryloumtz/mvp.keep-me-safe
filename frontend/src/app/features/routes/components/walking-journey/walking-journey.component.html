@@ -1,0 +1,180 @@
+@if (navigationMode()) {
+  @if (showGuidance()) {
+    <section class="guidance-banner liquid-glass" aria-live="polite">
+      <app-icon class="guidance-symbol" [name]="guidance.current()?.symbol ?? 'straight'" />
+      <div class="guidance-text">
+        <strong>{{
+          guidance.current()?.text ?? 'Continue en suivant le tracé piéton.'
+        }}</strong><small>Indication issue du tracé · vérifie la signalisation sur place</small>
+      </div>
+      <button
+        class="guidance-voice"
+        type="button"
+        (click)="guidance.toggleVoice()"
+        [attr.aria-label]="
+          guidance.voice() ? 'Couper le guidage vocal' : 'Activer le guidage vocal'
+        "
+        [attr.aria-pressed]="guidance.voice()"
+      >
+        <app-icon [name]="guidance.voice() ? 'volume_up' : 'volume_off'" />
+      </button>
+    </section>
+  }
+  <div class="navigation-controls" aria-label="Contrôles du trajet">
+    <a
+      class="navigation-control sos-control liquid-glass"
+      aria-label="SOS discret : prévenir mes proches, lieux sûrs"
+      title="SOS discret"
+      routerLink="/sos"
+      [queryParams]="{ returnTo: '/home' }"
+      >SOS</a
+    >
+    <a
+      class="navigation-control report-control liquid-glass"
+      aria-label="Signaler un problème"
+      title="Signaler un problème"
+      routerLink="/reports/create"
+      [queryParams]="{ returnTo: '/home', lat: position()?.lat, lng: position()?.lng }"
+    >
+      <app-icon name="report_problem" />
+    </a>
+    <button
+      class="navigation-control liquid-glass liquid-glass--interactive"
+      type="button"
+      aria-label="Me recentrer"
+      title="Me recentrer"
+      (click)="recenter()"
+    >
+      <app-icon name="locate" />
+    </button>
+  </div>
+  @if (
+    error() ||
+    state() === 'calculating' ||
+    state() === 'paused' ||
+    (state() === 'active' &&
+      (waitingForFix() || progress()?.offRoute || (position()?.accuracy ?? 0) > 50))
+  ) {
+    <div class="navigation-message liquid-glass" role="status" aria-live="polite">
+      @if (error()) {
+        <span>{{ error() }}</span>
+      } @else if (state() === 'calculating') {
+        <span>Calcul du nouveau trajet…</span>
+      } @else if (waitingForFix()) {
+        <span>En attente du GPS…</span>
+      } @else if ((position()?.accuracy ?? 0) > 50) {
+        <span>Position GPS imprécise</span>
+      } @else if (progress()?.offRoute) {
+        <span>Vous vous éloignez du tracé</span>
+      }
+      @if (
+        state() === 'active' &&
+        progress()?.offRoute &&
+        !waitingForFix() &&
+        (position()?.accuracy ?? 0) <= 50
+      ) {
+        <button type="button" (click)="calculate()">Recalculer</button>
+      }
+    </div>
+  }
+  <section class="navigation-summary liquid-glass" aria-label="Trajet à pied en cours">
+    <button
+      class="navigation-stop"
+      type="button"
+      [attr.aria-label]="state() === 'arrived' ? 'Terminer le trajet' : 'Arrêter le trajet'"
+      (click)="close()"
+    >
+      <app-icon [name]="state() === 'arrived' ? 'check' : 'close'" /><span
+        class="visually-hidden"
+        >{{ state() === 'arrived' ? 'Terminer' : 'Arrêter' }}</span
+      >
+    </button>
+    <div class="navigation-metrics">
+      @if (state() === 'arrived') {
+        <strong role="status">Vous êtes arrivé !</strong>
+      } @else if (route()) {
+        <strong>{{ durationLabel() }}</strong><span
+          >{{ distanceLabel() }}<span class="visually-hidden"> restants, estimation</span></span
+        >
+      } @else {
+        <strong>Votre trajet</strong>
+      }
+    </div>
+    @if (state() === 'paused' || state() === 'preview') {
+      <button
+        class="navigation-resume liquid-glass liquid-glass--interactive"
+        type="button"
+        (click)="start()"
+      >
+        Reprendre <app-icon name="navigation" />
+      </button>
+    }
+    @if (state() === 'destination') {
+      <button
+        class="navigation-resume liquid-glass liquid-glass--interactive"
+        type="button"
+        (click)="calculate()"
+      >
+        Réessayer
+      </button>
+    }
+  </section>
+} @else {
+  <section class="journey liquid-glass" aria-labelledby="journey-title">
+    <div class="journey-heading">
+      <span class="journey-mode"><app-icon name="directions_walk" /> À pied</span>
+      <button class="journey-close" type="button" aria-label="Fermer le trajet" (click)="close()">
+        <app-icon name="close" />
+      </button>
+    </div>
+    <h2 id="journey-title">{{ destination().label }}</h2>
+    @if (route()) {
+      <div class="journey-metrics">
+        <strong>{{ durationLabel() }}</strong><span>{{ distanceLabel() }}</span
+        ><span class="journey-estimate">estimés</span>
+      </div>
+    }
+    <div class="journey-feedback" role="status" aria-live="polite">
+      @if (error()) {
+        <p>{{ error() }}</p>
+      }
+      @if (state() === 'calculating') {
+        <p>Localisation et calcul du trajet…</p>
+      }
+    </div>
+    @if (state() === 'destination') {
+      <p class="journey-note">
+        Votre position et cette destination seront envoyées à IGN pour calculer le trajet à pied en
+        France.
+      </p>
+    }
+    <div class="journey-actions">
+      @switch (state()) {
+        @case ('destination') {
+          <button
+            class="journey-primary liquid-glass liquid-glass--interactive"
+            type="button"
+            (click)="calculate()"
+          >
+            Calculer l’itinéraire <app-icon name="arrow" />
+          </button>
+        }
+        @case ('calculating') {
+          <button class="journey-secondary" type="button" (click)="close()">Annuler</button>
+        }
+        @case ('preview') {
+          <button
+            class="journey-primary liquid-glass liquid-glass--interactive"
+            type="button"
+            (click)="start()"
+          >
+            Démarrer <app-icon name="navigation" />
+          </button>
+        }
+      }
+    </div>
+    @if (route()) {
+      <p class="journey-note">Itinéraire IGN · BD TOPO · Suivi avec l’application ouverte.</p>
+    }
+  </section>
+}

@@ -1,0 +1,124 @@
+<p class="preferences-intro">Choisis ce qui compte pour toi. Tous les critères sont facultatifs.</p>
+<fieldset class="preference-section">
+  <legend>Avec qui marcher</legend>
+  <p class="section-description">Les préférences qui te correspondent.</p>
+  <div class="preference-grid">
+    <label class="full-width select-row"
+      >Identité
+      <select [ngModel]="value().identity" (ngModelChange)="patch({ identity: $event })">
+        <option value="any">Indifférent</option>
+        <option value="verified">Vérifiée</option>
+        <option value="unverified">Non vérifiée</option>
+      </select>
+    </label>
+    <label class="full-width select-row"
+      >Genre
+      <select [ngModel]="value().gender" (ngModelChange)="patch({ gender: $event })">
+        <option value="any">Indifférent</option>
+        <option value="woman">Femme</option>
+        <option value="man">Homme</option>
+        <option value="nonbinary">Non binaire</option>
+      </select>
+    </label>
+    <label
+      >Âge minimum
+      <span class="input-shell"
+        ><input
+          type="number"
+          min="0"
+          max="120"
+          step="1"
+          inputmode="numeric"
+          placeholder="Libre"
+          [ngModel]="value().minAge"
+          (ngModelChange)="patch({ minAge: $event })"
+        /><span class="unit" aria-hidden="true">ans</span></span
+      >
+    </label>
+    <label
+      >Âge maximum
+      <span class="input-shell"
+        ><input
+          type="number"
+          min="0"
+          max="120"
+          step="1"
+          inputmode="numeric"
+          placeholder="Libre"
+          [ngModel]="value().maxAge"
+          (ngModelChange)="patch({ maxAge: $event })"
+        /><span class="unit" aria-hidden="true">ans</span></span
+      >
+    </label>
+  </div>
+  <p class="section-footnote">En groupe, ces critères s’appliquent à chaque membre.</p>
+</fieldset>
+<fieldset class="preference-section">
+  <legend>Tes portions en solo</legend>
+  <p class="section-description">
+    Fixe la distance maximale à marcher seul, avant et après l’accompagnement.
+  </p>
+  <div class="journey-line" aria-hidden="true">
+    <span>Départ</span><span>Rencontre</span><span>Séparation</span><span>Arrivée</span>
+  </div>
+  <div class="preference-grid">
+    <label
+      >Avant la rencontre
+      <span class="input-shell"
+        ><input
+          type="number"
+          min="0"
+          max="100000"
+          step="1"
+          inputmode="numeric"
+          aria-label="Distance maximale avant la rencontre en mètres"
+          placeholder="Sans limite"
+          [ngModel]="value().maxBefore"
+          (ngModelChange)="patch({ maxBefore: $event })"
+        /><span class="unit" aria-hidden="true">m</span></span
+      >
+    </label>
+    <label
+      >Après la séparation
+      <span class="input-shell"
+        ><input
+          type="number"
+          min="0"
+          max="100000"
+          step="1"
+          inputmode="numeric"
+          aria-label="Distance maximale après la séparation en mètres"
+          placeholder="Sans limite"
+          [ngModel]="value().maxAfter"
+          (ngModelChange)="patch({ maxAfter: $event })"
+        /><span class="unit" aria-hidden="true">m</span></span
+      >
+    </label>
+  </div>
+  <p class="section-footnote">
+    Distances de marche estimées depuis ton départ et jusqu’à ton arrivée.
+  </p>
+</fieldset>
+<fieldset class="preference-section shared-section">
+  <legend>Le trajet partagé</legend>
+  <p class="section-description">La part du parcours que tu souhaites faire ensemble.</p>
+  <label class="share-control"
+    >Au minimum
+    <span class="input-shell"
+      ><input
+        type="number"
+        min="0"
+        max="100"
+        step="1"
+        inputmode="numeric"
+        aria-label="Pourcentage minimum du trajet ensemble"
+        placeholder="Libre"
+        [ngModel]="value().minimumShare"
+        (ngModelChange)="patch({ minimumShare: $event })"
+      /><span class="unit" aria-hidden="true">%</span></span
+    >
+  </label>
+</fieldset>
+@if (error()) {
+  <p class="preference-error" role="status">{{ error() }}</p>
+}

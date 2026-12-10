@@ -1,0 +1,61 @@
+@use 'sass:color';
+@use '../../../../../variables' as theme;
+:host {
+  position: absolute;
+  z-index: 600;
+  bottom: calc(26px + env(safe-area-inset-bottom));
+  left: 24px;
+  right: 24px;
+  pointer-events: none;
+}
+.bottom-nav {
+  --glass-tint: #{color.change(theme.$primary-color, $alpha: 0.8)};
+  --glass-blur: 24px;
+  display: flex;
+  max-width: 430px;
+  margin: auto;
+  height: 52px;
+  border-radius: 999px;
+  pointer-events: auto;
+}
+a {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex: 1;
+  color: color.mix(white, theme.$quinary-color, 74%);
+  text-decoration: none;
+  border-radius: inherit;
+  opacity: 0.75;
+  transition:
+    background 0.2s,
+    opacity 0.2s;
+  &:hover,
+  &.active {
+    opacity: 1;
+    background: linear-gradient(
+      135deg,
+      #{color.change(theme.$quartenary-color, $alpha: 0.22)},
+      #{color.change(theme.$quinary-color, $alpha: 0.18)}
+    );
+  }
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -4px;
+  }
+  &.active::after {
+    content: '';
+    position: absolute;
+    bottom: 5px;
+    width: 4px;
+    height: 4px;
+    background: currentColor;
+    border-radius: 50%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  a {
+    transition: none;
+  }
+}

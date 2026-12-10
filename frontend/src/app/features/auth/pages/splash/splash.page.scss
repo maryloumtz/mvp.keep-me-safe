@@ -1,0 +1,19 @@
+@use '../../../../../variables' as theme;
+:host {
+  display: block;
+  position: absolute;
+  inset: 0;
+  background: theme.$dark-background-color;
+  color: theme.$brand-100;
+  font-family: Lato, sans-serif;
+}
+main {
+  padding: 40px 24px;
+  text-align: center;
+}
+button {
+  padding: 14px 24px;
+  border-radius: 24px;
+  background: theme.$secondary-color;
+  color: inherit;
+}

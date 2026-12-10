@@ -1,0 +1,97 @@
+@if (offer(); as offer) {
+  <main class="shared-preview" aria-label="Aperçu du trajet accompagné">
+    <app-route-map [geometry]="offer.geometry" />
+    <header class="preview-header">
+      <app-back-button fallback="/routes/results" label="Retour aux résultats" />
+      <div>
+        <h1>{{ offer.kind === 'person' ? 'Avec ' + offer.name : offer.name }}</h1>
+        <p>Trajet accompagné</p>
+      </div>
+    </header>
+    <section class="preview-card liquid-glass" aria-label="Détail du trajet">
+      <div class="preview-metrics">
+        <strong>{{ formatDuration(offer.totalDuration) }}</strong><span>{{
+          formatDistance(offer.totalDistance)
+        }}</span
+        ><span>{{ offer.sharedPercent }} % ensemble</span>
+      </div>
+      <div class="companion-list">
+        @for (person of companions(); track person.id) {
+          <a class="companion-person" [routerLink]="['/routes/companion', person.id]">
+            <img class="mvp-avatar" [src]="person.avatar" alt="Avatar illustré" />
+            <span
+              ><strong
+                >{{ person.name }}, {{ person.age }} ans
+                @if (person.verified) {
+                  <app-verified-identity-badge [compact]="true" />
+                }</strong
+              ><small
+                >{{ person.points }} points · {{ person.completed }} accompagnements</small
+              ></span
+            >
+          </a>
+        }
+      </div>
+      <ol class="journey-stages">
+        <li>
+          <span class="stage-marker meeting">1</span>
+          <div>
+            <strong>Point de rencontre</strong>
+            <p>
+              {{ formatDistance(offer.soloBeforeDistance) }} en solo ·
+              {{ formatDuration(offer.meetingDuration) }}
+            </p>
+          </div>
+        </li>
+        <li>
+          <span class="stage-marker shared"><app-icon name="group" /></span>
+          <div>
+            <strong>{{ formatDistance(offer.sharedDistance) }} ensemble</strong>
+            <p>{{ offer.kind === 'person' ? 'Avec ' + offer.name : 'Avec le groupe' }}</p>
+          </div>
+        </li>
+        <li>
+          <span class="stage-marker separation">2</span>
+          <div>
+            <strong>Point de séparation</strong>
+            <p>Puis {{ formatDistance(offer.soloAfterDistance) }} en solo jusqu’à l’arrivée</p>
+          </div>
+        </li>
+      </ol>
+      @if (profiles().length && !companions().length) {
+        <p class="mvp-error">
+          Ce profil correspond à ton compte. Choisis un autre participant ou un groupe depuis les
+          résultats.
+        </p>
+      }
+      <button
+        class="choose-route brand-action liquid-glass liquid-glass--interactive"
+        type="button"
+        [disabled]="busy() || !companions().length"
+        (click)="choose()"
+      >
+        {{ busy() ? 'Envoi en cours…' : 'Demander à rejoindre' }}
+      </button>
+      @if (offer.accessDistance > 5) {
+        <p class="selection-feedback">
+          Accès au chemin estimés à vol d’oiseau et inclus dans les distances solo.
+        </p>
+      }
+      @if (error()) {
+        <p class="mvp-error" role="alert">{{ error() }}</p>
+      }
+      <p class="selection-feedback">
+        Ta demande sera envoyée aux participants. Tous doivent l’accepter avant le départ.
+      </p>
+    </section>
+  </main>
+} @else {
+  <main class="missing-route">
+    <app-brand-mascot />
+    <h1>Ce trajet n’est plus disponible</h1>
+    <p>Les propositions de trajet ne sont conservées que pendant ta recherche.</p>
+    <a class="liquid-glass liquid-glass--interactive" routerLink="/routes/search"
+      >Rechercher un trajet</a
+    >
+  </main>
+}

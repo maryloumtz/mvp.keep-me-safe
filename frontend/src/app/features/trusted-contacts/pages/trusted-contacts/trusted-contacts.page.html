@@ -1,0 +1,96 @@
+<app-support-shell
+  backTo="/account"
+  title="Tes personnes repères."
+  subtitle="Garde les personnes qui comptent à portée de main."
+  eyebrow="Contacts de confiance"
+  [loading]="loading()"
+  [error]="error()"
+  [online]="api.online()"
+  (retry)="refresh()"
+>
+  @if (success()) {
+    <p class="mvp-card" role="status">{{ success() }}</p>
+  }
+  @if (!loading() && !contacts().length) {
+    <section class="mvp-card">
+      <h2>Un proche, pour commencer.</h2>
+      <p class="mvp-muted">
+        Ajoute une personne de confiance. Aucun message ne lui sera envoyé automatiquement.
+      </p>
+    </section>
+  }
+  @for (contact of contacts(); track contact.id) {
+    <article class="mvp-card">
+      <div class="mvp-row">
+        <span class="mvp-avatar" aria-hidden="true">{{ contact.name.slice(0, 1) }}</span>
+        <div>
+          <h2>{{ contact.name }}</h2>
+          <p class="mvp-muted">{{ contact.phone }}</p>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="mvp-secondary" type="button" (click)="edit(contact)" [disabled]="busy()">
+          Modifier</button
+        ><button
+          class="mvp-secondary"
+          type="button"
+          (click)="deleting.set(contact.id)"
+          [disabled]="busy()"
+        >
+          Retirer
+        </button>
+      </div>
+      @if (deleting() === contact.id) {
+        <div class="delete-confirm">
+          <p>Retirer {{ contact.name }} de tes contacts ?</p>
+          <button class="mvp-button" type="button" (click)="remove(contact.id)" [disabled]="busy()">
+            Confirmer le retrait</button
+          ><button class="mvp-secondary" type="button" (click)="deleting.set(null)">
+            Conserver
+          </button>
+        </div>
+      }
+    </article>
+  }
+  <form class="mvp-card" (ngSubmit)="save()">
+    <h2>{{ editing ? 'Modifier le contact' : 'Ajouter un contact' }}</h2>
+    <label class="mvp-field"
+      >Prénom ou nom<input
+        name="name"
+        [(ngModel)]="name"
+        maxlength="80"
+        autocomplete="name"
+        required /></label
+    ><label class="mvp-field"
+      >Numéro de téléphone<input
+        name="phone"
+        [(ngModel)]="phone"
+        maxlength="25"
+        type="tel"
+        autocomplete="tel"
+        placeholder="+33 6 12 34 56 78"
+        required
+    /></label>
+    <p class="mvp-muted">
+      Ces coordonnées sont privées. Demande l’accord de ton proche avant de l’ajouter.
+    </p>
+    <button class="mvp-button" type="submit" [disabled]="busy() || loading()">
+      {{
+        busy()
+          ? 'Enregistrement…'
+          : editing
+            ? 'Enregistrer les modifications'
+            : 'Ajouter mon contact'
+      }}
+    </button>
+    @if (editing) {
+      <button class="mvp-secondary" type="button" (click)="reset()">Annuler la modification</button>
+    }
+  </form>
+  <a
+    class="mvp-secondary"
+    routerLink="/trusted-contacts/message"
+    [queryParams]="{ journey: route.snapshot.queryParamMap.get('journey') }"
+    >Préparer un message</a
+  >
+</app-support-shell>
