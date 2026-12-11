@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.takemesafe.app',
-  appName: 'TakeMeSafe',
+  appId: 'com.keepmesafe.app',
+  appName: 'KeepMeSafe',
   webDir: 'dist/frontend/browser',
 };
 

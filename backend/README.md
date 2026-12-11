@@ -1,4 +1,4 @@
-# Backend TakeMeSafe
+# Backend KeepMeSafe
 
 NestJS / TypeScript strict / ESM. L’API `/api/mvp` fournit le parcours accompagné, les notifications, les signalements, les avis, les demandes de contact et les contacts de confiance. `/api` conserve sa réponse de disponibilité existante. Contrat : [docs/mvp/contract.md](../docs/mvp/contract.md).
 

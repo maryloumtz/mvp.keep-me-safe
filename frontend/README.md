@@ -1,4 +1,4 @@
-# Frontend TakeMeSafe
+# Frontend KeepMeSafe
 
 Squelette Angular + Ionic standalone + Capacitor, TypeScript strict et SCSS. 23 pages vides, composants organisés par feature, trois layouts et routes lazy. Aucun contenu de page ni logique métier.
 

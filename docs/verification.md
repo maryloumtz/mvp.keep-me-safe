@@ -1,6 +1,6 @@
 # Bilan d'initialisation — 9 décembre 2026
 
-Le projet est placé directement dans `/Users/mmartinez/Documents/keepmesafe`. Aucun sous-dossier `takemesafe`, dépôt distant, push, publication ou déploiement n'a été créé.
+Le projet est placé directement dans `/Users/mmartinez/Documents/keepmesafe`. Aucun sous-dossier `keepmesafe`, dépôt distant, push, publication ou déploiement n'a été créé.
 
 ## État du périmètre
 
@@ -31,7 +31,7 @@ Le projet est placé directement dans `/Users/mmartinez/Documents/keepmesafe`. A
 | État Docker                                                | Les quatre services ont atteint `healthy`                                                                                                             |
 | PostgreSQL/PostGIS                                         | PostgreSQL 18.7, extension PostGIS 3.7.0 active                                                                                                       |
 | Redis                                                      | 8.8.4, `PING` → `PONG`, `appendonly` → `yes`                                                                                                          |
-| Volumes                                                    | `takemesafe-development_postgres_data`, `takemesafe-development_redis_data` présents ; services redémarrés et contrôlés à nouveau                     |
+| Volumes                                                    | `keepmesafe-development_postgres_data`, `keepmesafe-development_redis_data` présents ; services redémarrés et contrôlés à nouveau                     |
 | Nginx                                                      | 1.30.8, `nginx -t` réussi                                                                                                                             |
 | Reverse proxy                                              | `/api` répond directement « Hello World! » ; `/api/docs-json` expose OpenAPI 3.0.0                                                                    |
 | Mode production NestJS                                     | Processus temporaire : `/api` répond 200, Swagger désactivé répond 404                                                                                |

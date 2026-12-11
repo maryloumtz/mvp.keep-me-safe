@@ -1,7 +1,7 @@
 // Géolocalisation simulée dans un profil Chrome isolé. Angular en mode développement requis.
 import { spawn } from 'node:child_process';
 import { mkdtempSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
-const profile = mkdtempSync('/private/tmp/takemesafe-glass-');
+const profile = mkdtempSync('/private/tmp/keepmesafe-glass-');
 const chrome = spawn(
   process.env.CHROME_BIN ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   [

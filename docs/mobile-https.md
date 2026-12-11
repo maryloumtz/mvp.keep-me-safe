@@ -4,13 +4,13 @@ Le serveur Angular exposé sur le réseau reste sur **4200**. Un proxy Nginx de 
 
 ## Préparation
 
-Le conteneur `takemesafe-angular-dev` doit tourner sur le réseau `takemesafe-development_default`. Docker Desktop, Bash et OpenSSL sont nécessaires. Ce conteneur est déjà préparé sur le poste actuel : `docker start takemesafe-angular-dev` suffit après un arrêt.
+Le conteneur `keepmesafe-angular-dev` doit tourner sur le réseau `keepmesafe-development_default`. Docker Desktop, Bash et OpenSSL sont nécessaires. Ce conteneur est déjà préparé sur le poste actuel : `docker start keepmesafe-angular-dev` suffit après un arrêt.
 
 Sur un nouveau poste, activer `DEMO_MODE=true` dans `.env`, puis lancer PostgreSQL et le backend avec `docker compose --profile app up -d --build postgres backend`. Arrêter un éventuel serveur utilisant déjà le port réseau 4200, puis créer une seule fois le serveur Angular réseau :
 
 ```bash
-docker run -d --name takemesafe-angular-dev --restart unless-stopped \
-  --network takemesafe-development_default -p 4200:4200 \
+docker run -d --name keepmesafe-angular-dev --restart unless-stopped \
+  --network keepmesafe-development_default -p 4200:4200 \
   -v "$PWD/frontend:/app:ro" \
   -v keepmesafe_angular_modules:/app/node_modules \
   -v keepmesafe_angular_cache:/app/.angular \

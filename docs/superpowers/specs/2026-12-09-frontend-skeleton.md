@@ -1,8 +1,8 @@
-# Initialisation des composants et des pages — TakeMeSafe
+# Initialisation des composants et des pages — KeepMeSafe
 
 ## 1. Objectif
 
-À partir de l'architecture technique existante du projet TakeMeSafe, générer l'ensemble des pages et composants Angular nécessaires au parcours utilisateur du MVP.
+À partir de l'architecture technique existante du projet KeepMeSafe, générer l'ensemble des pages et composants Angular nécessaires au parcours utilisateur du MVP.
 
 Respecter la stack existante :
 

@@ -1,10 +1,17 @@
 import { MapLocation } from '../../../shared/maps/map.types';
 export type FavoriteKey = 'home' | 'school' | 'work';
 export type FavoritePlaces = Partial<Record<FavoriteKey, MapLocation>>;
-export const FAVORITES_KEY = 'takemesafe.favorite-places.v1';
+export const FAVORITES_KEY = 'keepmesafe.favorite-places.v1';
+/** Clé utilisée avant le renommage du projet : relue une fois pour ne pas perdre les favoris. */
+const LEGACY_FAVORITES_KEY = 'takemesafe.favorite-places.v1';
 
 export function readFavorites(): FavoritePlaces {
   try {
+    const legacy = localStorage.getItem(LEGACY_FAVORITES_KEY);
+    if (legacy !== null) {
+      if (localStorage.getItem(FAVORITES_KEY) === null) localStorage.setItem(FAVORITES_KEY, legacy);
+      localStorage.removeItem(LEGACY_FAVORITES_KEY);
+    }
     const data: unknown = JSON.parse(localStorage.getItem(FAVORITES_KEY) ?? '{}');
     if (!data || typeof data !== 'object') return {};
     const result: FavoritePlaces = {};

@@ -1,4 +1,4 @@
-# Initialisation technique TakeMeSafe
+# Initialisation technique KeepMeSafe
 
 > Exécution directe selon le cahier des charges fourni. Aucun développement fonctionnel.
 
@@ -16,4 +16,4 @@
 
 Points de vérification : absence de secrets versionnés ; environnements staging/production compilables ; chemins des sorties Angular/Capacitor/Nginx cohérents ; PostgreSQL/PostGIS et Redis persistants ; absence de fonctionnalités et dépendances métier.
 
-Correction utilisateur : toute la structure est créée directement à la racine de `keepmesafe/`. Aucun sous-dossier `takemesafe/`.
+Correction utilisateur : toute la structure est créée directement à la racine de `keepmesafe/`. Aucun sous-dossier `keepmesafe/`.

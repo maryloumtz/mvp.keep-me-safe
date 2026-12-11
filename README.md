@@ -84,7 +84,7 @@ Le navigateur mobile a besoin d’un contexte HTTPS approuvé pour la localisati
 
 ```sh
 # Conteneur Angular réseau déjà préparé sur ce poste (première création : guide ci-dessous)
-docker start takemesafe-angular-dev
+docker start keepmesafe-angular-dev
 bash scripts/setup-mobile-https.sh ADRESSE_IP_DU_MAC
 docker compose -p keepmesafe-mobile -f docker-compose.mobile.yml up -d
 ```

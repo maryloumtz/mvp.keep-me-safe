@@ -16,7 +16,7 @@ async function bootstrap() {
     String(config.get<string>('NODE_ENV', 'development') === 'development');
   if (swaggerEnabled === 'true') {
     const documentConfig = new DocumentBuilder()
-      .setTitle('TakeMeSafe API')
+      .setTitle('KeepMeSafe API')
       .setDescription(
         'API MVP de démonstration : trajets persistants, notifications et vie du compte.',
       )

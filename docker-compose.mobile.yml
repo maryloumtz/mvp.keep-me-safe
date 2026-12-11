@@ -17,4 +17,4 @@ services:
 networks:
   development:
     external: true
-    name: '${MOBILE_DOCKER_NETWORK:-takemesafe-development_default}'
+    name: '${MOBILE_DOCKER_NETWORK:-keepmesafe-development_default}'

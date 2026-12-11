@@ -1,8 +1,8 @@
-# TAKEMESAFE — Finalisation complète du MVP, parcours utilisateur, navigation synchronisée et refonte graphique
+# KEEPMESAFE — Finalisation complète du MVP, parcours utilisateur, navigation synchronisée et refonte graphique
 
 ## 1. Contexte et objectif de la mission
 
-Le projet TakeMeSafe est une application de sécurisation des déplacements permettant aux utilisateurs de trouver des personnes effectuant des itinéraires compatibles avec le leur, afin de réaliser une partie de leur trajet ensemble.
+Le projet KeepMeSafe est une application de sécurisation des déplacements permettant aux utilisateurs de trouver des personnes effectuant des itinéraires compatibles avec le leur, afin de réaliser une partie de leur trajet ensemble.
 
 Le projet existe déjà et une partie des fonctionnalités, des composants et de l'identité graphique a été développée.
 
@@ -427,7 +427,7 @@ Le système doit rester utilisable en mode individuel si l'accompagnement est in
 
 ## 11. Refonte graphique de la cartographie et des itinéraires
 
-La cartographie est au cœur de l'expérience TakeMeSafe.
+La cartographie est au cœur de l'expérience KeepMeSafe.
 
 Elle doit être graphiquement intégrée à la direction artistique globale.
 
@@ -794,17 +794,17 @@ Proposer plusieurs modèles :
 
 Le message doit pouvoir être entièrement personnalisé.
 
-Ajouter automatiquement une signature TakeMeSafe à la fin du message, avec une prévisualisation avant envoi.
+Ajouter automatiquement une signature KeepMeSafe à la fin du message, avec une prévisualisation avant envoi.
 
 Exemple :
 
 Je suis bien arrivé(e) à destination, tout va bien !
 
-— Envoyé avec TakeMeSafe
+— Envoyé avec KeepMeSafe
 
 La signature doit être centralisée dans la configuration de l'application afin de pouvoir être modifiée facilement.
 
-Si un domaine public officiel existe et est configuré, permettre l'ajout du lien vers TakeMeSafe.
+Si un domaine public officiel existe et est configuré, permettre l'ajout du lien vers KeepMeSafe.
 
 Ne pas inventer d'URL publique.
 
@@ -963,7 +963,7 @@ Documenter les nouvelles variables d'environnement nécessaires dans les fichier
 
 ## 23. Sécurité et confidentialité
 
-TakeMeSafe est une application de sécurité personnelle. La confidentialité et la fiabilité sont prioritaires.
+KeepMeSafe est une application de sécurité personnelle. La confidentialité et la fiabilité sont prioritaires.
 
 Vérifier notamment :
 
@@ -1233,6 +1233,6 @@ La mission sera considérée comme terminée lorsque :
 
 Ne pas déclarer une fonctionnalité terminée si elle n'a pas été implémentée ou vérifiée.
 
-L'objectif final est d'obtenir une application TakeMeSafe cohérente, immersive, graphiquement aboutie et démontrable de bout en bout devant un jury.
+L'objectif final est d'obtenir une application KeepMeSafe cohérente, immersive, graphiquement aboutie et démontrable de bout en bout devant un jury.
 
 Commencer immédiatement par l'analyse du projet existant, puis réaliser les modifications directement dans le code.

@@ -2,7 +2,7 @@
 // Profil Chrome isolé ; favoris et erreurs simulés uniquement dans ce profil.
 import { spawn } from 'node:child_process';
 import { mkdtempSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
-const profile = mkdtempSync('/private/tmp/takemesafe-glass-');
+const profile = mkdtempSync('/private/tmp/keepmesafe-glass-');
 const chrome = spawn(
   process.env.CHROME_BIN ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   [
@@ -106,7 +106,7 @@ try {
     ),
     'Aucun lieu inventé (signalements et lieux sûrs publics autorisés)',
   );
-  await screenshot('takemesafe-home-vector');
+  await screenshot('keepmesafe-home-vector');
   await click('[aria-label="Informations et couches de la carte"]');
   check(
     await evaluate(
@@ -153,7 +153,7 @@ try {
   );
   check(
     await evaluate(
-      "JSON.parse(localStorage.getItem('takemesafe.favorite-places.v1')).home.label.includes('Lieu de test')",
+      "JSON.parse(localStorage.getItem('keepmesafe.favorite-places.v1')).home.label.includes('Lieu de test')",
     ),
     'Favori enregistré localement',
   );
@@ -193,7 +193,7 @@ try {
     "document.querySelector('.search-feedback').textContent.includes('indisponible')",
     'Erreur réseau absente',
   );
-  await screenshot('takemesafe-home-search');
+  await screenshot('keepmesafe-home-search');
   await click('[aria-label="Fermer"]');
   // Retour Ionic : le composant reste en cache, la géolocalisation tardive doit être ignorée.
   await evaluate(
@@ -239,7 +239,7 @@ try {
       'Navigation visible à ' + width + ' px',
     );
   }
-  await screenshot('takemesafe-home-desktop');
+  await screenshot('keepmesafe-home-desktop');
   await evaluate(
     "(()=>{const c=ng.getComponent(document.querySelector('app-map'));c.map.fire('error',{error:new Error('Simulated tile failure')});c.map.fire('idle');})()",
   );

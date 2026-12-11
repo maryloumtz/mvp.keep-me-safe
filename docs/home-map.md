@@ -21,7 +21,7 @@ La carte réelle utilise [OpenFreeMap](https://openfreemap.org/quick_start/) et 
 
 La recherche explicite d’adresses et de lieux utilise la [Géoplateforme IGN](https://cartes.gouv.fr/aide/fr/guides-utilisateur/utiliser-les-services-de-la-geoplateforme/geocodage/), sur le territoire français. Elle ne lance pas de requête à chaque frappe. Les résultats sont validés, mis en cache mémoire et les appels espacés ; un message couvre les erreurs et l’absence de résultat. Les adresses saisies sont envoyées à ce fournisseur lors de la validation.
 
-Maison, École et Travail sont initialement vides. Les adresses choisies sont enregistrées uniquement dans le `localStorage` de l’origine courante, sous `takemesafe.favorite-places.v1`, et peuvent être modifiées ou supprimées depuis leur panneau. Pas de compte ni de synchronisation serveur.
+Maison, École et Travail sont initialement vides. Les adresses choisies sont enregistrées uniquement dans le `localStorage` de l’origine courante, sous `keepmesafe.favorite-places.v1`, et peuvent être modifiées ou supprimées depuis leur panneau. Pas de compte ni de synchronisation serveur.
 
 La localisation est demandée automatiquement à chaque arrivée sur l’accueil, après initialisation de la carte, et peut être relancée avec son bouton. Le navigateur demande l’autorisation. Sur téléphone, utiliser l’accès HTTPS décrit dans `docs/mobile-https.md`. Une demande devenue obsolète après navigation est ignorée. La position n’est pas enregistrée dans les favoris automatiquement.
 
