@@ -1,0 +1,162 @@
+<main class="login-page">
+  <div class="login-content">
+    <div class="brand">
+      <app-animated-logo [animate]="false" />
+    </div>
+
+    <header class="login-heading">
+      <span class="brand-eyebrow">Un bout de chemin, ensemble</span>
+      <h1>Créer votre<br />compte<span>.</span></h1>
+      <p>Quelques informations et vous êtes prêt·e à partir.</p>
+    </header>
+
+    <form #registerForm [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="field">
+        <label for="register-name">Prénom</label>
+        <div class="input-surface liquid-glass" [class.input-surface--invalid]="invalid('name')">
+          <app-icon name="account" />
+          <input
+            id="register-name"
+            type="text"
+            formControlName="name"
+            placeholder="Votre prénom"
+            autocomplete="given-name"
+            maxlength="40"
+            required
+            [attr.aria-invalid]="invalid('name')"
+            [attr.aria-describedby]="invalid('name') ? 'name-error' : null"
+          />
+        </div>
+        @if (invalid('name')) {
+          <p class="field-error" id="name-error">Saisissez votre prénom.</p>
+        }
+      </div>
+
+      <div class="field">
+        <label for="register-age">Âge</label>
+        <div class="input-surface liquid-glass" [class.input-surface--invalid]="invalid('age')">
+          <app-icon name="cake" />
+          <input
+            id="register-age"
+            type="number"
+            formControlName="age"
+            placeholder="Votre âge"
+            inputmode="numeric"
+            min="1"
+            max="120"
+            required
+            [attr.aria-invalid]="invalid('age')"
+            [attr.aria-describedby]="invalid('age') ? 'age-error' : null"
+          />
+        </div>
+        @if (invalid('age')) {
+          <p class="field-error" id="age-error">Saisissez un âge valide.</p>
+        }
+      </div>
+
+      <div class="field">
+        <label for="register-email">Adresse e-mail</label>
+        <div class="input-surface liquid-glass" [class.input-surface--invalid]="invalid('email')">
+          <app-icon name="mail" />
+          <input
+            id="register-email"
+            type="email"
+            formControlName="email"
+            placeholder="vous@exemple.fr"
+            autocomplete="email"
+            autocapitalize="none"
+            spellcheck="false"
+            inputmode="email"
+            maxlength="254"
+            required
+            [attr.aria-invalid]="invalid('email')"
+            [attr.aria-describedby]="invalid('email') ? 'register-email-error' : null"
+          />
+        </div>
+        @if (invalid('email')) {
+          <p class="field-error" id="register-email-error">
+            {{
+              form.controls.email.hasError('required')
+                ? 'Saisissez votre adresse e-mail.'
+                : 'Saisissez une adresse au format vous@exemple.fr.'
+            }}
+          </p>
+        }
+      </div>
+
+      <div class="field">
+        <label for="register-password">Mot de passe</label>
+        <div
+          class="input-surface liquid-glass"
+          [class.input-surface--invalid]="invalid('password')"
+        >
+          <app-icon name="lock" />
+          <input
+            id="register-password"
+            [type]="showPassword() ? 'text' : 'password'"
+            formControlName="password"
+            placeholder="Ex. : Bal4de!Paris"
+            autocomplete="new-password"
+            maxlength="128"
+            required
+            [attr.aria-invalid]="invalid('password')"
+            [attr.aria-describedby]="invalid('password') ? 'register-password-error' : null"
+          />
+          <button
+            type="button"
+            class="password-toggle"
+            [attr.aria-label]="
+              showPassword() ? 'Masquer les mots de passe' : 'Afficher les mots de passe'
+            "
+            [attr.aria-pressed]="showPassword()"
+            (click)="showPassword.set(!showPassword())"
+          >
+            <app-icon [name]="showPassword() ? 'visibility_off' : 'visibility'" />
+          </button>
+        </div>
+        @if (invalid('password')) {
+          <p class="field-error" id="register-password-error">
+            Au moins 8 caractères, dont une majuscule, une minuscule, un chiffre et un caractère
+            spécial.
+          </p>
+        }
+      </div>
+
+      <div class="field">
+        <label for="register-confirm">Confirmer le mot de passe</label>
+        <div class="input-surface liquid-glass" [class.input-surface--invalid]="invalid('confirm')">
+          <app-icon name="lock" />
+          <input
+            id="register-confirm"
+            [type]="showPassword() ? 'text' : 'password'"
+            formControlName="confirm"
+            placeholder="Retapez le mot de passe"
+            autocomplete="new-password"
+            maxlength="128"
+            required
+            [attr.aria-invalid]="invalid('confirm')"
+            [attr.aria-describedby]="invalid('confirm') ? 'confirm-error' : null"
+          />
+        </div>
+        @if (invalid('confirm')) {
+          <p class="field-error" id="confirm-error">Les mots de passe ne correspondent pas.</p>
+        }
+      </div>
+
+      @if (error()) {
+        <p class="field-error" role="alert">{{ error() }}</p>
+      }
+
+      <button
+        type="submit"
+        class="login-submit brand-action liquid-glass liquid-glass--interactive"
+        [disabled]="submitting()"
+        [attr.aria-busy]="submitting()"
+      >
+        <span>{{ submitting() ? 'Création…' : 'Créer mon compte' }}</span><app-icon name="arrow" />
+      </button>
+    </form>
+
+    <p class="auth-switch">Déjà un compte ? <a routerLink="/login">Se connecter</a></p>
+  </div>
+</main>

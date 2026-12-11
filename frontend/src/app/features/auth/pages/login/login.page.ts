@@ -1,8 +1,8 @@
 import { OpeningState } from '../../../../shared/components/branding/opening-scene/opening-state';
 import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
-import { MvpApiService } from '../../../../core/mvp/mvp-api.service';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { MvpApiError, MvpApiService } from '../../../../core/mvp/mvp-api.service';
 import { PERSONAS, Persona } from '../../../../core/mvp/mvp.models';
 import { AnimatedLogoComponent } from '../../../../shared/components/branding/animated-logo/animated-logo.component';
 import { IconComponent } from '../../../../shared/components/icon/icon.component';
@@ -10,7 +10,7 @@ import { IconComponent } from '../../../../shared/components/icon/icon.component
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [ReactiveFormsModule, AnimatedLogoComponent, IconComponent],
+  imports: [ReactiveFormsModule, RouterLink, AnimatedLogoComponent, IconComponent],
   templateUrl: './login.page.html',
   styleUrl: './login.page.scss',
 })
@@ -50,15 +50,19 @@ export class LoginPage {
       return;
     }
 
-    // Le compte est déduit de l'e-mail (alice@… → Alice) ; le mot de passe ne quitte pas l'appareil.
     this.submitting.set(true);
     try {
-      const email = this.form.controls.email.value?.toLowerCase() ?? '';
-      const fromEmail = PERSONAS.find((name) => email.split(/[@.+_-]/)[0] === name);
-      const fromLink = this.route.snapshot.queryParamMap.get('demo');
-      const persona =
-        fromEmail ?? PERSONAS.find((name) => name === fromLink) ?? (this.api.me()?.id as Persona);
-      await this.api.switchPersona(persona ?? 'camille');
+      const email = this.form.controls.email.value.trim().toLowerCase();
+      try {
+        await this.api.login(email, this.form.controls.password.value);
+      } catch (error) {
+        // Profils de démonstration sans mot de passe : alice@… → Alice, ou lien ?demo=alice.
+        const fromEmail = PERSONAS.find((name) => email.split(/[@.+_-]/)[0] === name);
+        const fromLink = this.route.snapshot.queryParamMap.get('demo');
+        const persona = fromEmail ?? PERSONAS.find((name) => name === fromLink);
+        if (!(error instanceof MvpApiError) || error.status !== 401 || !persona) throw error;
+        await this.api.switchPersona(persona as Persona);
+      }
       const navigated = await this.router.navigateByUrl('/home', { replaceUrl: true });
       if (!navigated) this.navigationError.set('Impossible d’ouvrir l’accueil. Réessayez.');
     } catch (error) {

@@ -31,7 +31,7 @@
             type="email"
             formControlName="email"
             placeholder="vous@exemple.fr"
-            autocomplete="off"
+            autocomplete="email"
             autocapitalize="none"
             spellcheck="false"
             inputmode="email"
@@ -73,7 +73,7 @@
             [type]="showPassword() ? 'text' : 'password'"
             formControlName="password"
             placeholder="Votre mot de passe"
-            autocomplete="new-password"
+            autocomplete="current-password"
             maxlength="128"
             required
             [attr.aria-invalid]="
@@ -116,6 +116,10 @@
         <span>{{ submitting() ? 'Ouverture…' : 'Se connecter' }}</span><app-icon name="arrow" />
       </button>
     </form>
+
+    <p class="auth-switch login-reveal-block">
+      Pas encore de compte ? <a routerLink="/register">Créer un compte</a>
+    </p>
 
     <footer class="login-footer login-reveal-block">
       <span aria-hidden="true"></span> Votre ville, à votre rythme.

@@ -74,6 +74,24 @@ export class MvpDomain {
     if (!me) throw new ForbiddenException('Profil indisponible.');
     return structuredClone(me);
   }
+  /** Crée le profil de l'utilisateur courant (inscription). */
+  register(name: string, age: number): Me {
+    if (this.state.profiles.some((p) => p.id === this.userId))
+      throw new ConflictException('Profil déjà existant.');
+    this.state.profiles.push({
+      id: this.userId,
+      name,
+      age,
+      avatar: '/assets/branding/mascot.svg',
+      verified: false,
+      points: 0,
+      completed: 0,
+      demo: true,
+      blockedIds: [],
+      preferences: {},
+    });
+    return this.me();
+  }
   profiles(): Profile[] {
     return this.state.profiles
       .filter((p) => p.id === this.userId || !this.blocked(p.id))

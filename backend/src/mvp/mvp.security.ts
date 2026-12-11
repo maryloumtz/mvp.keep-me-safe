@@ -56,7 +56,9 @@ export class MvpGuard implements CanActivate {
       req.headers['x-requested-with'] !== 'KeepMeSafe'
     )
       throw new ForbiddenException('En-tête de protection requis.');
-    const isLogin = req.path.endsWith('/auth/demo');
+    const isLogin = ['/auth/demo', '/auth/login', '/auth/register'].some((p) =>
+      req.path.endsWith(p),
+    );
     const key = `${req.ip}:${isLogin ? 'login' : 'api'}`;
     const current = Date.now();
     for (const [k, v] of this.limits) if (v.until < current) this.limits.delete(k);

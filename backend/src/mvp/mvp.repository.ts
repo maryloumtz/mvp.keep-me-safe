@@ -18,6 +18,7 @@ CREATE SCHEMA IF NOT EXISTS mvp_demo;
 CREATE TABLE IF NOT EXISTS mvp_demo.state (id smallint PRIMARY KEY CHECK (id = 1), data jsonb NOT NULL, updated_at timestamptz NOT NULL DEFAULT now());
 CREATE TABLE IF NOT EXISTS mvp_demo.sessions (token_hash text PRIMARY KEY, user_id text NOT NULL, expires_at timestamptz NOT NULL);
 CREATE INDEX IF NOT EXISTS mvp_demo_sessions_expiry ON mvp_demo.sessions(expires_at);
+CREATE TABLE IF NOT EXISTS mvp_demo.accounts (email text PRIMARY KEY, user_id text NOT NULL UNIQUE, password_hash text NOT NULL, created_at timestamptz NOT NULL DEFAULT now());
 `;
 @Injectable()
 export class MvpRepository implements OnModuleDestroy {
@@ -124,6 +125,28 @@ export class MvpRepository implements OnModuleDestroy {
       await pool.query('DELETE FROM mvp_demo.sessions WHERE token_hash=$1', [session.hash]);
     }
     return session?.hash;
+  }
+  /** Retourne false si l'adresse est déjà utilisée. */
+  async createAccount(email: string, userId: string, passwordHash: string): Promise<boolean> {
+    const pool = await this.database();
+    const result = await pool.query(
+      'INSERT INTO mvp_demo.accounts(email,user_id,password_hash) VALUES($1,$2,$3) ON CONFLICT (email) DO NOTHING',
+      [email, userId, passwordHash],
+    );
+    return result.rowCount === 1;
+  }
+  async deleteAccount(userId: string) {
+    const pool = await this.database();
+    await pool.query('DELETE FROM mvp_demo.accounts WHERE user_id=$1', [userId]);
+  }
+  async findAccount(email: string): Promise<{ userId: string; passwordHash: string } | null> {
+    const pool = await this.database();
+    const rows = await pool.query<{ user_id: string; password_hash: string }>(
+      'SELECT user_id,password_hash FROM mvp_demo.accounts WHERE email=$1',
+      [email],
+    );
+    const row = rows.rows[0];
+    return row ? { userId: row.user_id, passwordHash: row.password_hash } : null;
   }
   private hash(token: string) {
     return createHash('sha256').update(token).digest('hex');

@@ -109,7 +109,16 @@ export class MvpApiService {
       if (this.pendingSession === pending) this.pendingSession = undefined;
     }
   }
-  async switchPersona(persona: Persona): Promise<Me> {
+  switchPersona(persona: Persona): Promise<Me> {
+    return this.authenticate('/auth/demo', { persona });
+  }
+  login(email: string, password: string): Promise<Me> {
+    return this.authenticate('/auth/login', { email, password });
+  }
+  register(account: { name: string; age: number; email: string; password: string }): Promise<Me> {
+    return this.authenticate('/auth/register', account);
+  }
+  private async authenticate(path: string, body: unknown): Promise<Me> {
     if (!environment.demoMode)
       throw new MvpApiError('Connexion indisponible dans cet environnement.', 403);
     const generation = ++this.sessionGeneration;
@@ -117,7 +126,7 @@ export class MvpApiService {
     this.me.set(null);
     const pending = this.queueAuth(async () => {
       this.assertSession(generation);
-      const me = await this.post<Me>('/auth/demo', { persona });
+      const me = await this.post<Me>(path, body);
       this.assertSession(generation);
       this.me.set(me);
       void this.connectRealtime();

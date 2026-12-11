@@ -1,5 +1,7 @@
 import {
+  BadRequestException,
   Body,
+  ConflictException,
   Controller,
   Delete,
   Get,
@@ -8,9 +10,12 @@ import {
   Post,
   Req,
   Res,
+  UnauthorizedException,
   UseGuards,
 } from '@nestjs/common';
 import type { Response } from 'express';
+import { randomUUID } from 'node:crypto';
+import { PERSONAS, hashPassword, loginBody, registerBody, verifyPassword } from './mvp.auth.js';
 import { MvpService } from './mvp.service.js';
 import { MvpRepository } from './mvp.repository.js';
 import { MvpGuard } from './mvp.security.js';
@@ -31,10 +36,49 @@ export class MvpController {
     @Res({ passthrough: true }) res: Response,
   ) {
     const persona = text(object(body).persona, 'Profil', 30);
+    // Seuls les profils fictifs sont accessibles sans mot de passe.
+    if (!(PERSONAS as readonly string[]).includes(persona))
+      throw new BadRequestException('Profil invalide.');
     const me = await this.service.run(persona, (d) => d.me());
+    await this.openSession(persona, req, res);
+    return me;
+  }
+  @Post('auth/login') async loginWithPassword(
+    @Body() body: unknown,
+    @Req() req: SessionRequest,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const { email, password } = loginBody(body);
+    const account = await this.repository.findAccount(email);
+    if (!(await verifyPassword(password, account?.passwordHash ?? null)) || !account)
+      throw new UnauthorizedException('Adresse e-mail ou mot de passe incorrect.');
+    const me = await this.service.run(account.userId, (d) => d.me());
+    await this.openSession(account.userId, req, res);
+    return me;
+  }
+  @Post('auth/register') async register(
+    @Body() body: unknown,
+    @Req() req: SessionRequest,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const { name, age, email, password } = registerBody(body);
+    const userId = `u_${randomUUID()}`;
+    if (!(await this.repository.createAccount(email, userId, await hashPassword(password))))
+      throw new ConflictException('Un compte existe déjà avec cette adresse e-mail.');
+    let me;
+    try {
+      me = await this.service.run(userId, (d) => d.register(name, age));
+    } catch (error) {
+      await this.repository.deleteAccount(userId).catch(() => undefined);
+      throw error;
+    }
+    await this.openSession(userId, req, res);
+    return me;
+  }
+  private async openSession(userId: string, req: SessionRequest, res: Response) {
     const previous = await this.repository.revokeSession(req.headers.cookie);
     if (previous) this.gateway.revoke(previous);
-    const { token } = await this.repository.createSession(persona);
+    const { token } = await this.repository.createSession(userId);
     res.cookie('kms_demo', token, {
       httpOnly: true,
       sameSite: 'strict',
@@ -42,7 +86,6 @@ export class MvpController {
       path: '/',
       maxAge: 12 * 3600000,
     });
-    return me;
   }
   @Post('auth/logout') async logout(
     @Req() req: SessionRequest,
